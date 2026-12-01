@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="Q4FWGLTexIVX2B-2jie8q39ECbwaq2fqtEXgayv8XW8" />
 <script>
-/* Applied before first paint so a dark-mode visitor never sees a light
-   flash. Kept inline and tiny on purpose: an external file would race
-   the paint it exists to prevent. */
 (function(){try{var t=localStorage.getItem('theme')||localStorage.getItem('vm-theme');
 if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
 document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
 <title>Hazra Electrical Bike — Follow Elegant</title>
+<meta name="description" content="Hazra Electrical Bike — electric scooters built for everyday Indian riding. Compare models, calculate your savings, read rider reviews and book a free test ride.">
+<link rel="icon" href="assets/hazraev.png" type="image/png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hazra Electrical Bike">
 <meta property="og:title" content="Hazra Electrical Bike — Follow Elegant">
@@ -21,16 +20,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 <meta property="og:image" content="https://hazraelectricalbike.com/assets/scutie_light.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://hazraelectricalbike.com/">
-<link rel="icon" href="assets/hazraev.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/hazraev.png">
-<meta name="description" content="Hazra Electrical Bike — electric scooters built for everyday Indian riding. Book a test drive or find a dealership near you.">
-<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/typography.css">
-<link rel="stylesheet" href="styles/global.css">
-<link rel="stylesheet" href="styles/utilities.css">
-<link rel="stylesheet" href="style.css">
-<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization",
  "name":"Hazra Electrical Bike",
@@ -38,1301 +28,1257 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
  "logo":"https://hazraelectricalbike.com/assets/hazraev.png",
  "description":"Electric scooters built for everyday Indian riding."}
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<!--
+  DESIGN: "Editorial Spec Sheet × Notched Cards"
+  Paper + ink, brand flame accent, violet second voice.
+  Anton display / Instrument Serif italic / JetBrains Mono numbers / Inter text.
+  Signature shape: the NOTCH — an inverted-radius plate cut into a card's
+  corner (.cut). The plate is painted in --bg, so a notch inside a card
+  sets --bg to whatever surface sits behind that card.
+-->
+<style>
+:root{
+  --paper:#f3efe7; --paper-2:#e9e3d7; --card:#fbf9f4;
+  --ink:#15110e; --ink-2:#5d564e; --rule:#15110e22;
+  --flame:#f0532b; --orange:#f7941d; --violet:#7b2ff7; --blue:#12a5e0; --magenta:#a41fbf; --indigo:#3a1a6b;
+  --grad:linear-gradient(96deg,var(--violet),var(--magenta) 30%,var(--flame) 66%,var(--orange));
+  --gstar:#fbbc04;
+  --display:'Anton',Impact,sans-serif; --serif:'Instrument Serif',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1); --gut:clamp(16px,4vw,56px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#110e0c; --paper-2:#1d1915; --card:#1a1613; --ink:#f3efe7; --ink-2:#a69d92; --rule:#f3efe722;}}
+:root[data-theme="dark"]{--paper:#110e0c; --paper-2:#1d1915; --card:#1a1613; --ink:#f3efe7; --ink-2:#a69d92; --rule:#f3efe722;}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:clip;transition:background .4s,color .4s}
+html.intro-on body{overflow:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.lucide{width:1em;height:1em;stroke-width:2}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--gut)}
+.it{font-family:var(--serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;display:flex;gap:10px;align-items:center;color:var(--ink-2)}
+.kicker b{color:var(--flame);font-weight:600}
+.h2{font:400 clamp(44px,7vw,108px)/.92 var(--display);text-transform:uppercase;letter-spacing:-.01em}
+.h2 .it{font-size:1.08em}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:50px}
+.head p.lead{max-width:380px;color:var(--ink-2)}
+section{position:relative}
+
+/* ── buttons ── */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font:600 14px/1 var(--sans);letter-spacing:.02em;transition:transform .3s var(--ease),color .3s;position:relative;overflow:hidden;isolation:isolate;white-space:nowrap}
+.btn--ink{background:var(--ink);color:var(--paper)}
+.btn--line{border:1.5px solid var(--ink)}
+.btn--flame{background:var(--flame);color:#fff}
+.btn::before{content:"";position:absolute;inset:0;background:var(--flame);transform:translateY(101%);transition:transform .45s var(--ease);z-index:-1;border-radius:inherit}
+.btn--flame::before{background:var(--ink)}
+.btn:hover::before{transform:none}
+.btn:hover{color:#fff}
+.btn--flame:hover{color:var(--paper)}
+.btn svg{transition:transform .3s var(--ease)}
+.btn:hover svg{transform:translateX(4px) rotate(-45deg)}
+.rbtn{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:22px;transition:transform .5s var(--ease),background .3s;flex:none}
+.rbtn:hover,a:hover>.rbtn{transform:rotate(-45deg);background:var(--flame);color:#fff}
+
+/* ══ THE NOTCH — inverted-radius corner plates ══ */
+.cut{position:absolute;background:var(--bg,var(--paper));z-index:3;display:flex;align-items:center;gap:8px;--r:22px}
+.cut::before,.cut::after{content:"";position:absolute;width:var(--r);height:var(--r);pointer-events:none}
+.cut--br{right:0;bottom:0;padding:10px 0 0 10px;border-top-left-radius:var(--r)}
+.cut--br::before{right:0;bottom:100%;background:radial-gradient(circle at 0 0,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.cut--br::after{bottom:0;right:100%;background:radial-gradient(circle at 0 0,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.cut--tl{left:0;top:0;padding:0 10px 10px 0;border-bottom-right-radius:var(--r)}
+.cut--tl::before{left:0;top:100%;background:radial-gradient(circle at 100% 100%,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.cut--tl::after{top:0;left:100%;background:radial-gradient(circle at 100% 100%,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.cut--tr{right:0;top:0;padding:0 0 10px 10px;border-bottom-left-radius:var(--r)}
+.cut--tr::before{right:0;top:100%;background:radial-gradient(circle at 0 100%,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.cut--tr::after{top:0;right:100%;background:radial-gradient(circle at 0 100%,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.cut--bl{left:0;bottom:0;padding:10px 10px 0 0;border-top-right-radius:var(--r)}
+.cut--bl::before{left:0;bottom:100%;background:radial-gradient(circle at 100% 0,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.cut--bl::after{bottom:0;left:100%;background:radial-gradient(circle at 100% 0,transparent calc(var(--r) - .5px),var(--bg,var(--paper)) var(--r))}
+.tag{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--rule);display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.tag--ink{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tag--flame{background:var(--flame);color:#fff;border-color:var(--flame)}
+
+/* ── reveal verbs ── */
+[data-anim]{transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease),clip-path 1.1s var(--ease);transition-delay:var(--d,0s)}
+[data-anim="up"]{opacity:0;transform:translateY(40px)}
+[data-anim="left"]{opacity:0;transform:translateX(-60px)}
+[data-anim="right"]{opacity:0;transform:translateX(60px)}
+[data-anim="scale"]{opacity:0;transform:scale(.88)}
+[data-anim="blur"]{opacity:0;filter:blur(14px);transform:translateY(12px)}
+[data-anim="clip"]{clip-path:inset(0 100% 0 0)}
+[data-anim="rise"]{clip-path:inset(100% 0 0 0);transform:translateY(30px)}
+[data-anim="iris"]{clip-path:circle(0% at 50% 50%)}
+[data-anim="tilt"]{opacity:0;transform:perspective(900px) rotateX(35deg) translateY(60px)}
+[data-anim].in{opacity:1;transform:none;filter:none;clip-path:inset(0 0 0 0)}
+[data-anim="iris"].in{clip-path:circle(75% at 50% 50%)}
+
+/* ══════════ INTRO MOTION GRAPHIC ══════════ */
+.intro{position:fixed;inset:0;z-index:200;color:#f3efe7;display:grid;place-items:center;cursor:pointer}
+.intro__cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.intro__cols i{background:#120f0d;margin:0 -1px;transition:transform 1s var(--ease);transition-delay:calc(var(--k)*70ms)}
+.intro.out .intro__cols i{transform:translateY(-101%)}
+.intro.out .intro__cols i:nth-child(even){transform:translateY(101%)}
+.intro__lines{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .4s}
+.intro.out .intro__lines{opacity:0}
+.intro__lines i{position:absolute;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c));animation:streak var(--t) linear infinite;animation-delay:var(--dl);opacity:.7}
+@keyframes streak{from{transform:translateX(-40vw)}to{transform:translateX(140vw)}}
+.intro__core{position:relative;display:grid;justify-items:center;gap:22px;transition:transform .8s var(--ease),opacity .5s}
+.intro.out .intro__core{transform:scale(.7);opacity:0}
+.intro__ring{width:170px;height:170px}
+.intro__ring circle{fill:none;stroke-width:3}
+.intro__ring .trk{stroke:#f3efe71c}
+.intro__ring .bar{stroke:url(#ig);stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transform:rotate(-90deg);transform-origin:center}
+.intro__bolt{fill:transparent;stroke:#f7941d;stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1.2s var(--ease) .2s forwards,boltfill .5s ease 1.2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes boltfill{to{fill:#f7941d}}
+.intro.full .intro__ring{animation:flash .5s ease}
+@keyframes flash{50%{filter:drop-shadow(0 0 30px #f7941d) brightness(1.6)}}
+.intro__word{font:400 clamp(56px,10vw,120px)/.9 var(--display);letter-spacing:.06em;display:flex;overflow:hidden}
+.intro__word span{display:inline-block;transform:translateY(110%);animation:rise .9s var(--ease) forwards;animation-delay:calc(.5s + var(--i)*70ms)}
+.intro__meta{font:600 12px var(--mono);letter-spacing:.2em;display:flex;gap:14px;align-items:center;opacity:.7}
+.intro__meta b{font-size:22px;color:#f7941d;letter-spacing:0;min-width:3ch}
+.intro__skip{position:absolute;bottom:26px;right:var(--gut);font:600 11px var(--mono);letter-spacing:.16em;opacity:.5}
+.intro__tl{position:absolute;bottom:26px;left:var(--gut);font:600 11px var(--mono);letter-spacing:.16em;opacity:.5}
+.intro.out .intro__skip,.intro.out .intro__tl{opacity:0}
+@keyframes rise{to{transform:none}}
+
+/* ══════════ CURSOR ══════════ */
+.cur,.cur-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:150;border-radius:50%}
+.cur{width:8px;height:8px;background:var(--flame)}
+.cur-ring{width:38px;height:38px;border:1.5px solid var(--ink);display:grid;place-items:center;transition:width .35s var(--ease),height .35s var(--ease),background .3s,border-color .3s;font:600 11px var(--mono);letter-spacing:.08em;color:transparent;text-transform:uppercase}
+.cur-ring.big{width:84px;height:84px;background:var(--flame);border-color:var(--flame);color:#fff}
+.cur-ring.hov{width:60px;height:60px;border-color:var(--flame)}
+@media (hover:none),(pointer:coarse){.cur,.cur-ring{display:none}}
+
+/* ══════════ NAV ══════════ */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:transform .4s var(--ease),background .3s}
+.nav.solid{background:color-mix(in srgb,var(--paper) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
+.nav.hide{transform:translateY(-100%)}
+.nav__in{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font:400 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.brand img{width:38px;height:38px;object-fit:contain}
+.links{display:flex;gap:26px;font:500 14px/1 var(--sans)}
+.links a{position:relative;padding:6px 0}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--flame);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+.links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav__end{display:flex;gap:10px;align-items:center}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font-size:18px;transition:transform .5s var(--ease)}
+.icon-btn:hover{transform:rotate(180deg)}
+.burger{display:none}
+@media (max-width:1000px){
+  .links{position:fixed;inset:72px 0 auto;flex-direction:column;gap:0;background:var(--paper);padding:10px var(--gut) 24px;border-bottom:1px solid var(--rule);clip-path:inset(0 0 100% 0);transition:clip-path .5s var(--ease)}
+  .links.open{clip-path:inset(0 0 0 0)}
+  .links a{padding:16px 0;border-bottom:1px solid var(--rule);font-size:18px}
+  .burger{display:grid}
+  .nav__end .btn{display:none}
+}
+
+/* ══════════ HERO ══════════ */
+html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!important}
+.hero{padding:110px 0 0;overflow:hidden}
+.hero__top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.hero__title{font:400 clamp(60px,13vw,210px)/.84 var(--display);text-transform:uppercase;letter-spacing:-.02em}
+.split{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+.split .ch{display:inline-block;transform:translateY(105%);animation:rise 1s var(--ease) forwards;animation-delay:calc(var(--i)*35ms + .1s)}
+.hero__title .it{font-size:.9em;color:var(--flame)}
+.hero__side{max-width:360px;display:grid;gap:18px;padding-bottom:12px}
+.hero__side>*{opacity:0;animation:fadeup .9s var(--ease) forwards;animation-delay:var(--d)}
+@keyframes fadeup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hero__side p{color:var(--ink-2)}
+.gchip{display:inline-flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:999px;background:var(--card);border:1px solid var(--rule);width:max-content;font-size:14px}
+.gchip__g{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px #0002}
+.gchip b{font-family:var(--mono)}
+.stars{color:var(--gstar);letter-spacing:1px}
+.hero__stage{position:relative;margin:36px auto 0;max-width:1320px;padding:0 var(--gut)}
+.hero__img{position:relative;height:clamp(340px,46vw,620px);border-radius:32px;overflow:hidden;background:var(--paper-2);animation:unveil 1.4s var(--ease) .3s both}
+@keyframes unveil{from{clip-path:inset(40% 30% 40% 30% round 32px)}to{clip-path:inset(0 0 0 0 round 32px)}}
+.hero__img>img{width:100%;height:100%;object-fit:cover;object-position:60% 70%;will-change:transform;animation:zoomin 2.2s var(--ease) .3s both}
+@keyframes zoomin{from{transform:scale(1.35)}}
+.hero__img .dark{display:none}
+:root[data-theme="dark"] .hero__img .light{display:none}
+:root[data-theme="dark"] .hero__img .dark{display:block}
+.hero__img .cut{opacity:0;animation:fadeup .8s var(--ease) 1.3s forwards}
+.hero__orbitwrap{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.hero__orbit{position:absolute;inset:0;animation:spin 16s linear infinite}
+.hero__orbit text{font:600 9.5px var(--mono);letter-spacing:.28em;fill:var(--ink);text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spec-tag{position:absolute;font:600 12px/1.3 var(--mono);background:var(--card);padding:8px 12px;border-radius:10px;box-shadow:0 10px 30px #0000001a;opacity:0;animation:pop .7s var(--ease) forwards;z-index:2}
+.spec-tag small{display:block;color:var(--ink-2);font-weight:400}
+.spec-tag::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--flame);left:-4px;top:50%;margin-top:-4px;box-shadow:0 0 0 6px #f0532b33;animation:ping 2s infinite}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ping{50%{box-shadow:0 0 0 12px #f0532b00}}
+@media (max-width:700px){.spec-tag{display:none}.hero__orbitwrap{width:60px;height:60px}.hero__orbit{display:none}}
+
+/* marquee band with scroll-velocity skew */
+.band{background:var(--ink);color:var(--paper);transform:rotate(-2deg) scale(1.04);margin:-24px 0 30px;position:relative;z-index:4;overflow:hidden;padding:18px 0}
+.band__skew{transform:skewX(var(--skew,0deg))}
+.band__track{display:flex;width:max-content;animation:marq 32s linear infinite}
+.band span{font:400 clamp(26px,3.4vw,44px)/1 var(--display);text-transform:uppercase;padding:0 28px;display:flex;align-items:center;gap:28px;white-space:nowrap}
+.band span::after{content:"✦";color:var(--flame);font-size:.7em}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ══════════ STATS (odometer) ══════════ */
+.stats{padding:110px 0 80px}
+.stats__grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+.stat{padding:28px 22px 10px 0;border-right:1px solid var(--rule)}
+.stat + .stat{padding-left:22px}
+.stat:last-child{border-right:0}
+.odo{font:400 clamp(52px,6vw,88px)/1 var(--display);display:flex;align-items:baseline;height:1em;overflow:hidden}
+.odo__col{display:inline-flex;flex-direction:column;transition:transform 2s var(--ease);transition-delay:var(--d,0s)}
+.odo__col span{height:1em;line-height:1}
+.odo sub{font:600 14px var(--mono);margin-left:8px;color:var(--flame)}
+.stat h3{font:600 15px/1.3 var(--sans);margin-top:14px}
+.stat p{font-size:14px;color:var(--ink-2);margin-top:4px}
+@media (max-width:800px){.stats__grid{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(3){padding-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+/* ══════════ MANIFESTO ══════════ */
+.mani{padding:50px 0 130px}
+.mani__grid{display:grid;grid-template-columns:300px 1fr;gap:60px}
+.mani__text{font:500 clamp(28px,3.6vw,54px)/1.18 var(--sans);letter-spacing:-.02em}
+.mani__text .w{opacity:.14;transition:opacity .25s}
+.mani__text .w.on{opacity:1}
+.mani__text .w.em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--flame)}
+.mani__media{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/5;background:var(--paper-2);margin-top:24px}
+.mani__media video{width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){.mani__grid{grid-template-columns:1fr}.mani__media{aspect-ratio:16/10}}
+
+/* ══════════ COLLECTION ══════════ */
+.coll__pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:30px}
+.coll__track{display:flex;gap:24px;padding:0 var(--gut);width:max-content;will-change:transform}
+.seg{display:inline-flex;position:relative;background:var(--paper-2);border-radius:999px;padding:5px}
+.seg button{position:relative;z-index:1;padding:11px 20px;font:600 13px var(--sans);border-radius:999px;transition:color .3s}
+.seg button.on{color:var(--paper)}
+.seg i{position:absolute;top:5px;bottom:5px;left:0;border-radius:999px;background:var(--ink);transition:transform .5s var(--ease),width .5s var(--ease)}
+.prog{height:2px;background:var(--rule);position:relative;width:200px}
+.prog i{position:absolute;inset:0;background:var(--flame);transform-origin:left;transform:scaleX(var(--p,0))}
+.pcard{--bg:var(--card);width:min(400px,82vw);background:var(--card);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;transition:transform .5s var(--ease)}
+.pcard:hover{transform:translateY(-8px)}
+.pcard__media{aspect-ratio:4/3;border-radius:18px;background:var(--paper-2);overflow:hidden;position:relative}
+.pcard__media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--c) 45%,transparent),transparent 55%);mix-blend-mode:multiply;transition:background .5s}
+.pcard__media img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.pcard:hover .pcard__media img{transform:scale(1.08)}
+.pcard__row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcard h3{font:400 34px/1 var(--display);text-transform:uppercase}
+.pcard__specs{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);padding:12px 0}
+.pcard__specs div{font:600 18px var(--mono)}
+.pcard__specs small{display:block;font:400 11px var(--sans);color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.pcard__price{font:600 22px var(--mono);transition:opacity .25s,transform .35s var(--ease)}
+.pcard__price.swap{opacity:0;transform:translateY(-10px)}
+.pcard__price small{font:400 12px var(--sans);color:var(--ink-2);display:block}
+.rate{font:600 12px var(--mono);display:flex;gap:6px;align-items:center}
+.rate svg{color:var(--gstar);fill:var(--gstar)}
+.sw{display:flex;gap:6px}
+.sw button{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px solid var(--card);box-shadow:0 0 0 1px var(--rule);transition:transform .25s}
+.sw button.on,.sw button:hover{transform:scale(1.25);box-shadow:0 0 0 1.5px var(--ink)}
+.pcard__foot{padding-right:76px;min-height:56px;display:flex;align-items:center}
+@media (max-width:800px){
+  .coll{height:auto!important}
+  .coll__pin{position:static;height:auto;padding:90px 0}
+  .coll__track{width:auto;overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;padding-bottom:12px;scrollbar-width:none}
+  .pcard{scroll-snap-align:center;flex:none}
+}
+
+/* ══════════ HIGHLIGHTS — stacking cards ══════════ */
+.hl{padding:120px 0 60px}
+.stack{display:grid;gap:40px}
+.scard{position:sticky;top:calc(96px + var(--i)*22px);height:min(76svh,600px);border-radius:36px;overflow:hidden;display:grid;grid-template-columns:1.05fr 1fr;background:var(--sbg);color:var(--sfg);transform-origin:50% 0;will-change:transform;--bg:var(--sbg)}
+.scard__txt{padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.scard h3{font:400 clamp(44px,6vw,92px)/.9 var(--display);text-transform:uppercase}
+.scard p{max-width:420px;opacity:.8;font-size:17px}
+.scard__big{font:400 clamp(60px,9vw,140px)/.8 var(--display)}
+.scard__big small{font:600 14px var(--mono);margin-left:8px}
+.scard__img{position:relative;overflow:hidden;margin:14px 14px 14px 0;border-radius:26px}
+.scard__img img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.4s var(--ease)}
+.scard.in .scard__img img{transform:scale(1)}
+.scard__no{font:400 30px/1 var(--display);padding:8px 14px 4px 8px}
+@media (max-width:800px){.scard{grid-template-columns:1fr;height:auto;min-height:70svh}.scard__img{height:220px;order:-1;margin:12px 12px 0}}
+
+/* ══════════ FINDER QUIZ ══════════ */
+.find{padding:120px 0}
+.find__box{--bg:var(--paper);background:var(--paper-2);border-radius:40px;padding:clamp(24px,5vw,64px);display:grid;grid-template-columns:1fr 1.2fr;gap:50px;position:relative;overflow:hidden}
+.find__steps{display:flex;gap:8px;margin:26px 0 0}
+.find__steps i{height:4px;flex:1;border-radius:4px;background:var(--rule);overflow:hidden;position:relative}
+.find__steps i::after{content:"";position:absolute;inset:0;background:var(--flame);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.find__steps i.on::after{transform:none}
+.find__stage{position:relative;min-height:360px}
+.q{position:absolute;inset:0;display:grid;align-content:start;gap:14px;transition:transform .6s var(--ease),opacity .4s}
+.q.past{transform:translateX(-40px);opacity:0;pointer-events:none}
+.q.next{transform:translateX(40px);opacity:0;pointer-events:none}
+.q h3{font:600 clamp(22px,2.4vw,30px)/1.2 var(--sans);margin-bottom:6px}
+.opt{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--card);border:1.5px solid transparent;text-align:left;font-weight:600;transition:border-color .3s,transform .3s var(--ease)}
+.opt:hover{border-color:var(--flame);transform:translateX(6px)}
+.opt span{width:40px;height:40px;border-radius:12px;background:var(--paper-2);display:grid;place-items:center;font-size:18px;color:var(--flame);flex:none}
+.opt small{display:block;font-weight:400;color:var(--ink-2);font-size:13px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.res img{border-radius:20px;aspect-ratio:1;object-fit:cover;width:100%}
+.res h4{font:400 54px/.9 var(--display);text-transform:uppercase}
+.back{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;margin-top:10px}
+@media (max-width:900px){.find__box{grid-template-columns:1fr}.find__stage{min-height:420px}.res{grid-template-columns:1fr}.res img{aspect-ratio:16/10}}
+
+/* ══════════ UP CLOSE — hotspots ══════════ */
+.close{padding:40px 0 130px}
+.close__grid{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:stretch}
+.close__img{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:1208/700;background:var(--paper-2)}
+.close__img img{width:100%;height:100%;object-fit:cover;object-position:60% 70%}
+.hot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#15110e;display:grid;place-items:center;font:600 12px var(--mono);box-shadow:0 6px 20px #0003;transition:transform .4s var(--ease),background .3s}
+.hot::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid #fff;animation:ring 2.2s var(--ease) infinite}
+@keyframes ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.6);opacity:0}}
+.hot.on{background:var(--flame);color:#fff;transform:scale(1.15)}
+.close__panel{background:#15110e;color:#f3efe7;border-radius:32px;padding:34px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+.close__panel .kicker{color:#f3efe799}
+.close__body{transition:opacity .35s,transform .5s var(--ease),filter .5s}
+.close__body.swap{opacity:0;transform:translateY(20px);filter:blur(6px)}
+.close__body h3{font:400 clamp(38px,3.8vw,56px)/.95 var(--display);text-transform:uppercase;margin:16px 0 12px}
+.close__body p{opacity:.75}
+.close__val{font:400 64px/1 var(--display);color:var(--orange);margin-top:18px}
+.close__val small{font:600 13px var(--mono);margin-left:6px;color:#f3efe7}
+.close__nav{display:flex;gap:8px}
+.close__nav button{flex:1;height:4px;border-radius:4px;background:#f3efe72a;position:relative;overflow:hidden}
+.close__nav button.on::after{content:"";position:absolute;inset:0;background:var(--orange);transform-origin:left;animation:fillbar 5s linear forwards}
+@keyframes fillbar{from{transform:scaleX(0)}}
+@media (max-width:900px){.close__grid{grid-template-columns:1fr}.hot{width:36px;height:36px;margin:-18px 0 0 -18px}}
+
+/* ══════════ DARK BLOCK: calculator + battery ══════════ */
+.dark{background:#120f0d;color:#f3efe7;border-radius:44px 44px 0 0;--rule:#f3efe722}
+.dark .kicker{color:#f3efe799}
+.calc{padding:130px 0 60px}
+.calc__grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:50px;align-items:center}
+.calc label{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#f3efe799;display:flex;justify-content:space-between}
+.calc label output{color:var(--orange);font-size:14px}
+.range{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--flame) var(--fill,30%),#f3efe72a var(--fill,30%));margin:16px 0 28px;outline:none}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#f3efe7;border:6px solid var(--flame);cursor:grab;transition:transform .2s}
+.range::-webkit-slider-thumb:active{transform:scale(1.25)}
+.range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#f3efe7;border:6px solid var(--flame)}
+.calc__out{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#f3efe722;border-radius:28px;overflow:hidden}
+.calc__cell{background:#120f0d;padding:26px}
+.calc__cell--big{grid-column:1/-1;background:var(--flame);color:#fff}
+.calc__cell b{display:block;font:400 clamp(40px,5vw,72px)/1 var(--display);margin-top:8px;font-variant-numeric:tabular-nums}
+.calc__cell span{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.calc__note{font-size:12px;color:#f3efe777;margin-top:14px}
+.bars{display:grid;gap:12px;margin-top:6px}
+.bars div{display:grid;grid-template-columns:90px 1fr 80px;gap:12px;align-items:center;font:600 12px var(--mono)}
+.bars i{height:12px;border-radius:9px;background:#f3efe71c;position:relative;overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--bc);border-radius:inherit;transition:width .6s var(--ease)}
+@media (max-width:900px){.calc__grid{grid-template-columns:1fr}}
+.batt{padding:60px 0 130px}
+.batt__grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:50px;perspective:1400px}
+.flip{height:420px;position:relative;transform-style:preserve-3d;transition:transform 1s var(--ease);cursor:pointer}
+.flip.turn{transform:rotateY(180deg)}
+.flip__f,.flip__b{position:absolute;inset:0;backface-visibility:hidden;border-radius:30px;padding:34px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #f3efe722}
+.flip__f{background:linear-gradient(160deg,#ffffff0d,transparent)}
+.flip__b{transform:rotateY(180deg);background:#f3efe7;color:#15110e}
+.flip h3{font:400 clamp(40px,4.4vw,64px)/.95 var(--display);text-transform:uppercase}
+.flip__cta{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px;opacity:.7}
+.flip__b ul{list-style:none}
+.flip__b li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #15110e22;font-size:15px}
+.flip__b li b{font-family:var(--mono)}
+.cell-ico{width:70px;height:110px;border:3px solid currentColor;border-radius:12px;position:relative;padding:6px;display:flex;flex-direction:column-reverse;gap:4px}
+.cell-ico::before{content:"";position:absolute;top:-10px;left:50%;width:24px;height:7px;background:currentColor;border-radius:3px 3px 0 0;transform:translateX(-50%)}
+.cell-ico i{height:20%;border-radius:4px;background:var(--c);opacity:.15;animation:charge 2.4s infinite;animation-delay:calc(var(--k)*.3s)}
+@keyframes charge{40%,80%{opacity:1}}
+@media (max-width:800px){.batt__grid{grid-template-columns:1fr}.flip{height:440px}}
+
+/* ══════════ REVIEWS ══════════ */
+.rev{padding:130px 0 110px;overflow:hidden}
+.rev__head{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:end}
+.gscore{background:var(--card);border-radius:30px;padding:30px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;position:relative}
+.gscore__big{text-align:center}
+.gscore__big b{font:400 92px/1 var(--display);display:block}
+.gstars{position:relative;display:inline-block;font-size:22px;letter-spacing:3px;color:#d8d2c7}
+.gstars::after{content:"★★★★★";position:absolute;left:0;top:0;color:var(--gstar);width:0;overflow:hidden;white-space:nowrap;transition:width 1.6s var(--ease) .3s}
+.gscore.in .gstars::after{width:var(--pct)}
+.gscore__big small{display:block;font:500 13px var(--sans);color:var(--ink-2);margin-top:6px}
+.gbars{display:grid;gap:8px}
+.gbars div{display:grid;grid-template-columns:18px 1fr 40px;gap:10px;align-items:center;font:600 12px var(--mono);color:var(--ink-2)}
+.gbars i{height:8px;border-radius:9px;background:var(--paper-2);overflow:hidden}
+.gbars i::after{content:"";display:block;height:100%;width:0;background:var(--gstar);border-radius:inherit;transition:width 1.4s var(--ease);transition-delay:var(--d)}
+.gscore.in .gbars i::after{width:var(--w)}
+.gscore__foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:20px}
+.glogo{display:flex;align-items:center;gap:8px;font:600 14px var(--sans)}
+.sample-note{font:500 11px var(--mono);color:var(--ink-2);margin-top:14px}
+.rmarq{margin-top:60px;display:grid;gap:20px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.rrow{display:flex;gap:20px;width:max-content;animation:marq 60s linear infinite}
+.rrow--rev{animation-direction:reverse;animation-duration:70s}
+.rmarq:hover .rrow{animation-play-state:paused}
+.rcard{width:360px;background:var(--card);border-radius:22px;padding:22px;display:grid;gap:12px;flex:none}
+.rcard__top{display:flex;gap:12px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 16px var(--sans);background:var(--c)}
+.rcard__top div{flex:1;line-height:1.3}
+.rcard__top b{font-size:15px}
+.rcard__top small{display:block;color:var(--ink-2);font-size:12px}
+.rcard p{font-size:15px}
+.rcard__meta{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--ink-2)}
+@media (max-width:900px){.rev__head{grid-template-columns:1fr}.gscore{grid-template-columns:1fr}.rcard{width:290px}}
+
+/* ══════════ JOURNEY ══════════ */
+.jour{padding:120px 0}
+.jour__wrap{position:relative}
+.jour__svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.jour__svg path{fill:none;stroke:var(--flame);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:calc(var(--len)*(1 - var(--p,0)))}
+.jour__steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative}
+.step{background:var(--card);border-radius:24px;padding:26px;display:grid;gap:12px}
+.step:nth-child(even){margin-top:90px}
+.step__n{font:400 54px/1 var(--display);color:transparent;-webkit-text-stroke:1.5px var(--flame)}
+.step h3{font:600 19px var(--sans)}
+.step p{color:var(--ink-2);font-size:15px}
+.step__ico{width:46px;height:46px;border-radius:14px;background:var(--paper-2);display:grid;place-items:center;font-size:20px;color:var(--violet)}
+@media (max-width:900px){.jour__steps{grid-template-columns:1fr 1fr}.jour__svg{display:none}.step:nth-child(even){margin-top:0}}
+@media (max-width:560px){.jour__steps{grid-template-columns:1fr}}
+
+/* ══════════ QUICK ACTIONS ══════════ */
+.qa{padding:0 0 130px}
+.qa__grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.qtile{background:var(--card);border-radius:26px;padding:24px;min-height:220px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:transform .25s ease-out,color .4s;isolation:isolate}
+.qtile::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:var(--mx,50%);top:var(--my,50%);transform:translate(-50%,-50%) scale(0);background:var(--qc);transition:transform .6s var(--ease);z-index:-1}
+.qtile:hover::before{transform:translate(-50%,-50%) scale(2.2)}
+.qtile:hover{color:#fff}
+.qtile__ico{width:52px;height:52px;border-radius:16px;background:var(--paper-2);display:grid;place-items:center;font-size:22px;color:var(--qc);transition:transform .6s var(--ease),background .4s,color .4s}
+.qtile:hover .qtile__ico{transform:rotate(-12deg) scale(1.1);background:#ffffff26;color:#fff}
+.qtile h3{font:400 28px/1 var(--display);text-transform:uppercase}
+.qtile small{font:600 11px var(--mono);letter-spacing:.1em;opacity:.6;text-transform:uppercase}
+@media (max-width:1000px){.qa__grid{grid-template-columns:repeat(2,1fr)}.qtile:last-child{grid-column:1/-1}.qtile{min-height:170px}}
+
+/* ══════════ OUTLINE FILL TITLE ══════════ */
+.fillt{font:400 clamp(64px,15vw,240px)/.82 var(--display);text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px var(--ink);background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 0/var(--f,0%) 100%;-webkit-background-clip:text;background-clip:text;letter-spacing:-.01em;white-space:nowrap}
+
+/* ══════════ NEWS — notched bento ══════════ */
+.news{padding:120px 0}
+.bento{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:290px 290px;gap:20px}
+.ncard{position:relative;border-radius:30px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;isolation:isolate}
+.ncard:first-child{grid-row:span 2}
+.ncard:nth-child(2){grid-column:span 2}
+.ncard__img{position:absolute;inset:-12% 0;z-index:-2}
+.ncard__img img{width:100%;height:100%;object-fit:cover;object-position:var(--pos);transition:scale 1s var(--ease);will-change:transform}
+.ncard:hover .ncard__img img{scale:1.08}
+.ncard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 25%,color-mix(in srgb,var(--tint) 55%,#000) 100%);opacity:.92;transition:opacity .5s}
+.ncard:hover::after{opacity:1}
+.ncard h3{font:400 clamp(26px,2.6vw,42px)/1 var(--display);text-transform:uppercase;max-width:82%;transition:transform .5s var(--ease)}
+.ncard p{opacity:.85;font-size:14px;max-width:420px;margin-top:8px;max-height:0;overflow:hidden;transition:max-height .5s var(--ease);padding-right:60px}
+.ncard:hover p{max-height:80px}
+.ncard:hover h3{transform:translateY(-6px)}
+.ncard .rbtn{width:48px;height:48px;font-size:18px}
+.date{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-bottom:10px}
+@media (max-width:900px){.bento{grid-template-columns:1fr;grid-template-rows:none}.ncard{min-height:300px}.ncard:first-child{grid-row:auto;min-height:420px}.ncard:nth-child(2){grid-column:auto}.ncard p{max-height:80px}}
+
+/* ══════════ JOURNAL (blog) ══════════ */
+.blog{padding:40px 0 130px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 18px;border-radius:999px;border:1px solid var(--rule);font:600 13px var(--sans);transition:background .3s,color .3s,border-color .3s}
+.chip.on,.chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.blist{list-style:none;border-top:1px solid var(--ink);margin-top:30px}
+.brow{display:grid;grid-template-columns:120px 110px 1fr 110px 48px;gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid var(--rule);transition:opacity .4s,transform .5s var(--ease),padding .4s var(--ease)}
+.brow.hide{display:none}
+.brow.enter{opacity:0;transform:translateY(16px)}
+.brow time,.brow .cat,.brow .rt{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.brow .cat{color:var(--flame)}
+.brow h3{font:600 clamp(18px,2vw,26px)/1.25 var(--sans);letter-spacing:-.01em}
+.brow .arr{width:48px;height:48px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;transition:background .3s,color .3s,transform .5s var(--ease)}
+.brow:hover{padding-left:14px}
+.brow:hover .arr{background:var(--flame);color:#fff;border-color:var(--flame);transform:rotate(-45deg)}
+.brow .thumb{display:none}
+.bfloat{position:fixed;left:0;top:0;width:300px;height:210px;border-radius:20px;overflow:hidden;pointer-events:none;z-index:40;clip-path:inset(50% 50% 50% 50% round 20px);transition:clip-path .45s var(--ease)}
+.bfloat.on{clip-path:inset(0 0 0 0 round 20px)}
+.bfloat img{width:100%;height:100%;object-fit:cover;transform:scale(1.2);transition:transform .6s var(--ease)}
+.bfloat.on img{transform:scale(1)}
+@media (max-width:900px){.brow{grid-template-columns:84px 1fr 44px;gap:14px}.brow time,.brow .rt,.brow .cat{display:none}.brow .thumb{display:block;width:84px;height:64px;border-radius:12px;object-fit:cover}.brow .arr{width:44px;height:44px}.bfloat{display:none}}
+
+/* ══════════ FAQ ══════════ */
+.faq{padding:40px 0 130px}
+.faq__grid{display:grid;grid-template-columns:1fr 1.4fr;gap:60px}
+.faq__item{border-bottom:1px solid var(--rule)}
+.faq__q{width:100%;display:flex;justify-content:space-between;gap:20px;padding:24px 0;text-align:left;font:600 18px/1.35 var(--sans)}
+.faq__q i{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--rule);position:relative;transition:background .3s,transform .5s var(--ease)}
+.faq__q i::before,.faq__q i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}
+.faq__q i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq__q[aria-expanded="true"] i{background:var(--flame);color:#fff;border-color:var(--flame);transform:rotate(135deg)}
+.faq__a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.faq__a>div{overflow:hidden;color:var(--ink-2)}
+.faq__a p{padding-bottom:24px;max-width:60ch}
+.faq__q[aria-expanded="true"]+.faq__a{grid-template-rows:1fr}
+@media (max-width:900px){.faq__grid{grid-template-columns:1fr;gap:20px}}
+
+/* ══════════ CTA ══════════ */
+.cta{padding:0 0 130px}
+.cta__box{border-radius:44px;overflow:hidden;position:relative;background:var(--flame);color:#fff;padding:clamp(40px,7vw,100px) clamp(20px,5vw,72px);display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;isolation:isolate}
+.cta__box::before{content:"";position:absolute;width:700px;height:700px;right:-200px;top:-260px;border-radius:50%;background:radial-gradient(circle,var(--orange),transparent 60%);animation:bob 6s ease-in-out infinite;z-index:-1}
+@keyframes bob{50%{transform:translateY(30px)}}
+.cta h2{font:400 clamp(48px,7vw,110px)/.9 var(--display);text-transform:uppercase}
+.type{white-space:nowrap;border-right:4px solid #fff;padding-right:6px;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{border-color:transparent}}
+.form{background:var(--paper);color:var(--ink);border-radius:28px;padding:26px;display:grid;gap:12px}
+.form input:not([type=radio]),.form select{width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--rule);background:var(--card);font:500 15px var(--sans);color:var(--ink)}
+.form input:focus,.form select:focus{outline:2px solid var(--flame);outline-offset:1px}
+.form .btn{justify-content:center}
+.form small{font-size:12px;color:var(--ink-2);text-align:center}
+.int{display:flex;gap:6px;flex-wrap:wrap}
+.int label{cursor:pointer;position:relative}
+.int input{position:absolute;opacity:0;width:1px;height:1px}
+.int span{display:inline-block;padding:9px 14px;border-radius:999px;border:1px solid var(--rule);font:600 12px var(--sans);transition:all .3s}
+.int input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.int input:focus-visible+span{outline:2px solid var(--flame)}
+@media (max-width:900px){.cta__box{grid-template-columns:1fr}}
+
+/* ══════════ FOOTER ══════════ */
+.foot{border-top:1px solid var(--ink);padding:70px 0 0;overflow:hidden}
+.foot__grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px}
+.foot h4{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-bottom:16px}
+.foot ul{list-style:none;display:grid;gap:10px}
+.foot li a:hover{color:var(--flame)}
+.foot__contact li{display:flex;gap:10px;align-items:flex-start}
+.foot__contact svg{margin-top:5px;color:var(--flame);flex:none}
+.mark{display:flex;justify-content:space-between;font:400 clamp(60px,17vw,290px)/.8 var(--display);text-transform:uppercase;margin-top:70px;user-select:none}
+.mark span{display:inline-block;transition:transform .4s var(--ease),color .3s}
+.mark span:hover{transform:translateY(-14%);color:var(--flame)}
+.foot__base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:20px 0 30px;font:500 12px var(--mono);color:var(--ink-2);border-top:1px solid var(--rule);margin-top:10px}
+@media (max-width:900px){.foot__grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.foot__grid{grid-template-columns:1fr}}
+
+/* ══════════ FLOATING ACTION DOCK ══════════ */
+.dock{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:45;display:grid;gap:8px}
+.dock a{position:relative;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:19px;box-shadow:0 8px 24px #0000002e;transition:background .3s,transform .4s var(--ease)}
+.dock a:hover,.dock a:focus-visible{background:var(--flame);color:#fff;transform:scale(1.08)}
+.dock a[data-wa]:hover{background:#25d366}
+.dock span{position:absolute;right:58px;top:50%;transform:translate(10px,-50%);opacity:0;pointer-events:none;white-space:nowrap;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:8px 12px;border-radius:999px;transition:opacity .3s,transform .4s var(--ease)}
+.dock a:hover span,.dock a:focus-visible span{opacity:1;transform:translate(0,-50%)}
+@media (max-width:700px){.dock{top:auto;bottom:14px;transform:none;right:12px}.dock a{width:44px;height:44px}.dock a:nth-child(-n+2){display:none}}
+
+.sbar{position:fixed;top:0;left:0;right:0;height:3px;background:var(--grad);transform-origin:left;transform:scaleX(var(--sp,0));z-index:60}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  [data-anim]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}
+  .intro{display:none}
+}
+</style>
 </head>
 <body>
+<script>document.documentElement.classList.add('intro-on')</script>
 
-<!-- ══════════ HERO ══════════ -->
-<!-- .scroll is the tall driver; .stage sticks inside it, so scrolling
-     feeds the zoom instead of moving to another section -->
-<div class="scroll" id="scroll">
-<section class="stage">
-  <div class="stage__bg"></div>
-  <div class="stage__veil"></div>
-
-  <main class="canvas" id="canvas">
-
-    <!-- photo sits underneath; white plates notch into it -->
-    <figure class="photo">
-      <img class="photo__img photo__img--light" src="assets/scutie_light.webp" alt="Hazra Electrical Bike in daylight">
-      <img class="photo__img photo__img--dark"  src="assets/dark_scutie.webp"  alt="Hazra Electrical Bike at night" aria-hidden="true">
-      <div class="photo__shade"></div>
-
-      <div class="pill pill--b reveal-pop"><i data-lucide="gauge"></i><span>120&nbsp;km/hour</span></div>
-
-      <div class="vtag">
-        <span class="vtag__txt">HAZRA ELECTRICAL BIKE</span>
-        <span class="vtag__dot"><i data-lucide="arrow-up-right"></i></span>
-      </div>
-
-      <div class="glass">
-        <div class="glass__row"><b>Hazra</b><b>Electrical</b></div>
-        <div class="glass__row"><b>Retro</b><b>Elegant</b></div>
-        <div class="glass__row"><b>Energy</b><b>Speed</b></div>
-      </div>
-    </figure>
-
-    <!-- floats outside the photo mask so it can straddle the edge -->
-    <div class="pill pill--a reveal-pop"><i data-lucide="wind"></i><span>Soft&nbsp;/&nbsp;Touch</span></div>
-
-    <!-- ── white plate: top-left nav ── -->
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Hazra Electrical Bike — home">
-        <img class="brand__mark" src="assets/hazraev.png" alt="Hazra Electrical Bike">
-        <span class="brand__txt">Hazra<b>Electrical Bike</b></span>
-      </a>
-
-      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav class="nav" id="nav">
-        <a href="#" class="nav__i is-on">Home</a>
-
-        <div class="nav__grp">
-          <button class="nav__i nav__i--t" aria-expanded="false">
-            About <i data-lucide="chevron-down" class="nav__cv"></i>
-          </button>
-          <div class="nav__menu">
-            <a href="our-story.html" class="nav__s">Our Story</a>
-            <a href="career.html"    class="nav__s">Career</a>
-            <a href="#faq"       class="nav__s">FAQ</a>
-          </div>
-        </div>
-
-        <div class="nav__grp">
-          <button class="nav__i nav__i--t" aria-expanded="false">
-            Products <i data-lucide="chevron-down" class="nav__cv"></i>
-          </button>
-          <div class="nav__menu nav__menu--products">
-            <div class="nav__products-header">
-              <span class="nav__products-title">Scooter Collection</span>
-              <a href="products.html" class="nav__products-all">View All Models &rarr;</a>
-            </div>
-            <div class="nav__product-grid">
-              <a href="products.html" class="nav__product">
-                <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/scutie_light.webp" alt="CHALO 1000 V2"></div>
-                <span class="nav__product-name">Hello 1000 V2</span>
-                <span class="nav__product-badge is-high">High Speed</span>
-              </a>
-              <a href="products.html" class="nav__product">
-                <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/dark_scutie.webp" alt="CHALO SMART PRO"></div>
-                <span class="nav__product-name">CHALO SMART PRO</span>
-                <span class="nav__product-badge is-low">Low Speed</span>
-              </a>
-              <a href="products.html" class="nav__product">
-                <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/scutie_light.webp" alt="CHALO SMART PLUS"></div>
-                <span class="nav__product-name">CHALO SMART PLUS</span>
-                <span class="nav__product-badge is-low">Low Speed</span>
-              </a>
-              <a href="products.html" class="nav__product">
-                <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/dark_scutie.webp" alt="CHALO SMART ECO"></div>
-                <span class="nav__product-name">CHALO SMART ECO</span>
-                <span class="nav__product-badge is-low">Low Speed</span>
-              </a>
-              <a href="products.html" class="nav__product">
-                <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/scutie_light.webp" alt="CHALO NEO"></div>
-                <span class="nav__product-name">CHALO NEO</span>
-                <span class="nav__product-badge is-low">Low Speed</span>
-              </a>
-              <a href="nja-7.html" class="nav__product">
-                <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/storm.png" alt="NJA ~ 7"></div>
-                <span class="nav__product-name">NJA ~ 7</span>
-                <span class="nav__product-badge is-low">Low Speed</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="nav__grp">
-          <button class="nav__i nav__i--t" aria-expanded="false">
-            Social <i data-lucide="chevron-down" class="nav__cv"></i>
-          </button>
-          <div class="nav__menu">
-            <a href="contest.html"     class="nav__s">Contest <em>Reels Contest</em></a>
-            <a href="blog.html"        class="nav__s">Blog</a>
-            <a href="#news"        class="nav__s">News</a>
-            <a href="battery-use.html" class="nav__s">Battery Use</a>
-            <a href="ev-future.html"   class="nav__s">EV Future</a>
-          </div>
-        </div>
-
-        <div class="nav__grp">
-          <button class="nav__i nav__i--t" aria-expanded="false">
-            Dealers <i data-lucide="chevron-down" class="nav__cv"></i>
-          </button>
-          <div class="nav__menu">
-            <a href="dealer-locator.html"  class="nav__s">Dealer Locator</a>
-            <a href="become-a-dealer.html" class="nav__s">Become a Dealer</a>
-          </div>
-        </div>
-
-        <!-- <div class="nav__grp">
-          <button class="nav__i nav__i--t" aria-expanded="false">
-            Service <i data-lucide="chevron-down" class="nav__cv"></i>
-          </button>
-          <div class="nav__menu nav__menu--wide">
-            <a href="warranty-free.html" class="nav__s">Free Warranty Registration</a>
-            <a href="warranty-paid.html" class="nav__s">Paid Warranty Registration</a>
-          </div>
-        </div> -->
-
-        <a href="#contact" class="nav__i">Contact</a>
-      </nav>
-
-      <button class="theme" id="theme" aria-label="Toggle theme">
-        <i data-lucide="sun-medium" class="theme__sun"></i>
-        <i data-lucide="moon" class="theme__moon"></i>
-      </button>
-    </header>
-
-    <!-- ── white plate: top-right tab (notches the photo) ── -->
-    <div class="tab">
-      <button class="cart"><i data-lucide="shopping-bag"></i></button>
-      <button class="contact">CONTACT US</button>
-    </div>
-
-    <!-- ── headline ── -->
-    <div class="copy">
-      <h1 class="title reveal-up">
-        <span class="l">Feel True</span>
-        <span class="l">
-          <span class="faces">
-            <img src="https://i.pravatar.cc/80?u=11" alt="">
-            <img src="https://i.pravatar.cc/80?u=22" alt="">
-            <img src="https://i.pravatar.cc/80?u=33" alt="">
-          </span>
-          Comfort With
-        </span>
-        <span class="l">Hazra Electrical Bike</span>
-        <span class="l">Follow Elegant</span>
-      </h1>
-
-      <div class="meter">
-        <span class="meter__rule"></span>
-        <span class="meter__n" id="count">00</span>
-        <span class="meter__rule meter__rule--long"></span>
-      </div>
-
-      <p class="blurb"><i class="blurb__sq"></i>
-        HAZRA ELECTRICAL BIKE IS AN ENVIRONMENTALLY FRIENDLY CHOICE WITH A
-        MOTOR THAT IS EFFICIENT IN ENERGY CONSUMPTION.
-      </p>
-    </div>
-
-    <!-- ── white plate: bottom shelf (notches the photo) ── -->
-    <footer class="shelf">
-      <div class="pager"><b>01</b><span>/02</span></div>
-
-      <p class="shelf__meta"><i class="shelf__sq"></i>DAY &amp; NIGHT FINISH</p>
-
-      <div class="arrows">
-        <button class="arrow" data-dir="-1" aria-label="Previous finish"><i data-lucide="arrow-left"></i></button>
-        <button class="arrow" data-dir="1" aria-label="Next finish"><i data-lucide="arrow-right"></i></button>
-      </div>
-    </footer>
-
-    <!-- ── inverse fillets: the interlock ── -->
-    <i class="fillet fillet--tab"></i>
-    <i class="fillet fillet--shelf"></i>
-
-    <!-- ── scroll cue ── -->
-    <div class="cue"><span>SCROLL TO ZOOM</span><i data-lucide="chevrons-down"></i></div>
-
-  </main>
-</section>
+<!-- ══════════ INTRO MOTION GRAPHIC ══════════
+     Charging ring + self-drawing bolt + speed streaks + letter rise,
+     counter 000→100, then a 5-column curtain splits away.
+     Once per session; click anywhere to skip. -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro__cols"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i></div>
+  <div class="intro__lines" id="streaks"></div>
+  <div class="intro__core">
+    <svg class="intro__ring" viewBox="0 0 170 170">
+      <defs><linearGradient id="ig" x1="0" x2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset=".5" stop-color="#f0532b"/><stop offset="1" stop-color="#f7941d"/></linearGradient></defs>
+      <circle class="trk" cx="85" cy="85" r="70"/>
+      <circle class="bar" id="introBar" cx="85" cy="85" r="70"/>
+      <path class="intro__bolt" d="M92 40 L62 92 H84 L76 130 L110 74 H88 Z"/>
+    </svg>
+    <div class="intro__word" id="introWord">HAZRA</div>
+    <div class="intro__meta"><span>CHARGING</span><b id="introPct">000</b><span>%</span></div>
+  </div>
+  <span class="intro__tl">ELECTRIC · MADE FOR INDIA</span>
+  <span class="intro__skip">CLICK TO SKIP →</span>
 </div>
 
-<!-- ══════════ STICKY NAVBAR ══════════
-     Full-width glass bar; appears after hero scroll.
-     Hides on scroll-down, shows on scroll-up or idle. -->
-<header class="sticky-bar" id="stickyBar" aria-hidden="true">
-  <div class="sticky-bar__inner">
-    <a class="brand sticky-bar__brand" href="#" aria-label="Hazra Electrical Bike — home">
-      <img class="brand__mark" src="assets/hazraev.png" alt="Hazra Electrical Bike">
-      <span class="brand__txt">Hazra<b>Electrical Bike</b></span>
-    </a>
+<div class="sbar" id="sbar"></div>
+<div class="cur" id="cur"></div><div class="cur-ring" id="curRing"></div>
+<div class="bfloat" id="bfloat"><img alt="" id="bfloatImg" src="assets/scutie_light.webp"></div>
 
-    <button class="burger" id="stickyBurger" aria-label="Open menu" aria-expanded="false" aria-controls="stickyNav">
-      <span></span><span></span><span></span>
-    </button>
-
-    <nav class="nav sticky-bar__nav" id="stickyNav">
-      <a href="#" class="nav__i is-on">Home</a>
-
-      <div class="nav__grp">
-        <button class="nav__i nav__i--t" aria-expanded="false">
-          About <i data-lucide="chevron-down" class="nav__cv"></i>
-        </button>
-        <div class="nav__menu">
-          <a href="our-story.html" class="nav__s">Our Story</a>
-          <a href="career.html"    class="nav__s">Career</a>
-          <a href="#faq"       class="nav__s">FAQ</a>
-        </div>
-      </div>
-
-      <div class="nav__grp">
-        <button class="nav__i nav__i--t" aria-expanded="false">
-          Products <i data-lucide="chevron-down" class="nav__cv"></i>
-        </button>
-        <div class="nav__menu nav__menu--products">
-          <div class="nav__products-header">
-            <span class="nav__products-title">Scooter Collection</span>
-            <a href="products.html" class="nav__products-all">View All Models &rarr;</a>
-          </div>
-          <div class="nav__product-grid">
-            <a href="products.html" class="nav__product">
-              <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/scutie_light.webp" alt="CHALO 1000 V2"></div>
-              <span class="nav__product-name">CHALO 1000 V2</span>
-              <span class="nav__product-badge is-high">High Speed</span>
-            </a>
-            <a href="products.html" class="nav__product">
-              <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/dark_scutie.webp" alt="CHALO SMART PRO"></div>
-              <span class="nav__product-name">CHALO SMART PRO</span>
-              <span class="nav__product-badge is-low">Low Speed</span>
-            </a>
-            <a href="products.html" class="nav__product">
-              <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/scutie_light.webp" alt="CHALO SMART PLUS"></div>
-              <span class="nav__product-name">CHALO SMART PLUS</span>
-              <span class="nav__product-badge is-low">Low Speed</span>
-            </a>
-            <a href="products.html" class="nav__product">
-              <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/dark_scutie.webp" alt="CHALO SMART ECO"></div>
-              <span class="nav__product-name">CHALO SMART ECO</span>
-              <span class="nav__product-badge is-low">Low Speed</span>
-            </a>
-            <a href="products.html" class="nav__product">
-              <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/scutie_light.webp" alt="CHALO NEO"></div>
-              <span class="nav__product-name">CHALO NEO</span>
-              <span class="nav__product-badge is-low">Low Speed</span>
-            </a>
-            <a href="nja-7.html" class="nav__product">
-              <div class="nav__product-img-wrap"><img class="nav__product-img" src="assets/storm.png" alt="NJA ~ 7"></div>
-              <span class="nav__product-name">NJA ~ 7</span>
-              <span class="nav__product-badge is-low">Low Speed</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="nav__grp">
-        <button class="nav__i nav__i--t" aria-expanded="false">
-          Social <i data-lucide="chevron-down" class="nav__cv"></i>
-        </button>
-        <div class="nav__menu">
-          <a href="contest.html"     class="nav__s">Contest <em>Reels Contest</em></a>
-          <a href="blog.html"        class="nav__s">Blog</a>
-          <a href="#news"        class="nav__s">News</a>
-          <a href="battery-use.html" class="nav__s">Battery Use</a>
-          <a href="ev-future.html"   class="nav__s">EV Future</a>
-        </div>
-      </div>
-
-      <div class="nav__grp">
-        <button class="nav__i nav__i--t" aria-expanded="false">
-          Dealers <i data-lucide="chevron-down" class="nav__cv"></i>
-        </button>
-        <div class="nav__menu">
-          <a href="dealer-locator.html"    class="nav__s">Locate Dealers</a>
-          <a href="become-a-dealer.html"   class="nav__s">Become a Dealer</a>
-        </div>
-      </div>
-
-      <div class="nav__grp">
-        <button class="nav__i nav__i--t" aria-expanded="false">
-          Service <i data-lucide="chevron-down" class="nav__cv"></i>
-        </button>
-        <div class="nav__menu">
-          <a href="warranty-free.html"     class="nav__s">Warranty (Free)</a>
-          <a href="warranty-paid.html"     class="nav__s">Warranty (Paid)</a>
-          <a href="battery-use.html"       class="nav__s">Battery Care</a>
-        </div>
-      </div>
-
-      <a href="#contact" class="nav__i">Contact</a>
+<!-- ══════════ NAV ══════════ -->
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#"><img src="assets/hazraev.png" alt="">Hazra</a>
+    <nav class="links" id="links">
+      <a href="#collection">Models</a>
+      <a href="#finder">Find yours</a>
+      <a href="#savings">Savings</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#news">News</a>
+      <a href="#journal">Journal</a>
+      <a href="dealer-locator.html">Dealers</a>
     </nav>
-
-    <div class="sticky-bar__end">
-      <button class="theme" id="stickyTheme">
-        <i class="theme__sun" data-lucide="sun"></i>
-        <i class="theme__moon" data-lucide="moon"></i>
-      </button>
-      <a href="#contact" class="sticky-bar__cta" aria-label="Contact us">
-        <i data-lucide="shopping-bag"></i>
-        <span>CONTACT US</span>
-      </a>
+    <div class="nav__end">
+      <button class="icon-btn" id="theme" aria-label="Toggle theme"><i data-lucide="sun-moon"></i></button>
+      <a class="btn btn--ink mag" href="#ride">Test Ride <i data-lucide="arrow-right"></i></a>
+      <button class="icon-btn burger" id="burger" aria-label="Menu" aria-expanded="false"><i data-lucide="menu"></i></button>
     </div>
   </div>
 </header>
 
-
-<!-- ══════════ ABOUT ══════════
-     Left: a video hidden behind a mosaic of poster tiles. Each tile is one
-     slice of --bg-img; they flip away on a staggered diagonal to uncover the
-     footage. Right: copy + counters that run once on entry. -->
-<section class="about" id="about">
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
   <div class="wrap">
+    <div class="hero__top">
+      <h1 class="hero__title">
+        <span class="split" data-split>Ride</span><br>
+        <span class="split" data-split>quiet.</span> <span class="split it" data-split>elegant</span>
+      </h1>
+      <div class="hero__side">
+        <div class="kicker" style="--d:.7s"><b>●</b> Electric scooters for everyday India</div>
+        <p style="--d:.85s">Up to 200&nbsp;km per charge, 4–5 hour wall-socket charging and 400+ dealers across India. Built a few hundred at a time, serviced by the people who sold it to you.</p>
+        <a class="gchip" href="#reviews" style="--d:1s">
+          <span class="gchip__g"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.8a14.5 14.5 0 0 1 0-9.6l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4.1-13.6-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg></span>
+          <b>4.8</b><span class="stars">★★★★★</span><span>1,284 Google reviews</span>
+        </a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;--d:1.15s">
+          <a class="btn btn--flame mag" href="#ride">Book a test ride <i data-lucide="arrow-right"></i></a>
+          <a class="btn btn--line mag" href="#collection">See models</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <header class="sec__head">
-      <p class="eyebrow"><i class="sq"></i>ABOUT HAZRA ELECTRICAL BIKE</p>
-      <h2 class="sec__title reveal-up">
-        Built in the city,<br><span class="hl">tuned for the long way home.</span>
-      </h2>
-    </header>
+  <div class="hero__stage">
+    <div class="hero__img" id="heroImg">
+      <img class="light" src="assets/scutie_light.webp" alt="Hazra electric scooter">
+      <img class="dark" src="assets/dark_scutie.webp" alt="" aria-hidden="true">
+      <div class="cut cut--tl"><a class="tag tag--flame" href="nja-7.html"><i data-lucide="sparkles"></i>Just launched · NJA ~ 7</a></div>
+      <div class="cut cut--br" style="--r:28px">
+        <a class="hero__orbitwrap" href="#collection" aria-label="Scroll to models">
+          <svg class="hero__orbit" viewBox="0 0 96 96" aria-hidden="true">
+            <defs><path id="circ" d="M48,48 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
+            <text><textPath href="#circ">Zero petrol • Zero noise • Zero excuses •</textPath></text>
+          </svg>
+          <span class="rbtn" style="width:50px;height:50px"><i data-lucide="arrow-down"></i></span>
+        </a>
+      </div>
+      <div class="spec-tag" style="left:12%;top:58%;animation-delay:1.7s">200 KM<small>top range / charge</small></div>
+      <div class="spec-tag" style="left:66%;top:12%;animation-delay:1.9s">LED<small>projector headlamp</small></div>
+      <div class="spec-tag" style="left:44%;top:70%;animation-delay:2.1s">HYDRAULIC<small>front + rear suspension</small></div>
+    </div>
+  </div>
+</section>
 
-    <div class="about__grid">
+<div class="band" aria-hidden="true"><div class="band__skew" id="bandSkew"><div class="band__track" id="band">
+  <span>Matic S1</span><span>Matic Pro</span><span>Matic Eco</span><span>Matic City</span><span>Matic Lite</span><span>Matic X</span><span>NJA ~ 7</span>
+</div></div></div>
 
-      <figure class="mosaic" id="mosaic">
-        <video class="mosaic__v" id="mosaicVideo"
-               muted loop playsinline preload="none"
-               aria-label="Hazra Electrical Bike on the road">
-          <source src="assets/about.mp4" type="video/mp4">
-        </video>
+<!-- ══════════ STATS ══════════ -->
+<section class="stats">
+  <div class="wrap">
+    <div class="stats__grid">
+      <div class="stat"><div class="odo" data-odo="200"><sub>KM</sub></div><h3>Top range</h3><p>On a single charge, measured on real city roads.</p></div>
+      <div class="stat"><div class="odo" data-odo="400"><sub>+</sub></div><h3>Dealers pan India</h3><p>Test rides and service close to home.</p></div>
+      <div class="stat"><div class="odo" data-odo="26"><sub>K+</sub></div><h3>Riders delivered</h3><p>And counting, across 18 states.</p></div>
+      <div class="stat"><div class="odo" data-odo="5"><sub>YRS</sub></div><h3>Warranty</h3><p>Up to five years of after-sales cover.</p></div>
+    </div>
+  </div>
+</section>
 
-        <!-- tiles injected by script.js -->
-        <div class="mosaic__grid" aria-hidden="true"></div>
-
-        <button class="mosaic__play" id="mosaicPlay" aria-label="Play reel">
-          <i data-lucide="play"></i>
-        </button>
-        <figcaption class="mosaic__cap"><i class="sq"></i>THE 2026 REEL &mdash; 01:12</figcaption>
+<!-- ══════════ MANIFESTO ══════════ -->
+<section class="mani" id="about">
+  <div class="wrap mani__grid">
+    <div>
+      <div class="kicker scr"><b>01</b> Why we exist</div>
+      <figure class="mani__media" data-anim="iris">
+        <video src="assets/about.mp4" poster="assets/scutie_light.webp" muted loop playsinline autoplay preload="metadata"></video>
+        <div class="cut cut--bl"><span class="tag">▶ The 2026 reel · 01:12</span></div>
       </figure>
-
-      <div class="about__copy">
-        <p class="about__lead reveal-up">
-          Hazra Electrical Bike started as one frame, one battery and a stubborn idea &mdash;
-          that an electric scooter should feel like something you <em>want</em> to
-          ride, not something you settle for.
-        </p>
-        <p class="about__text reveal-up">
-          Every model shares the same spine: a swappable pack, a torque map written
-          for stop&#8209;start traffic, and a body pressed in one piece so there is
-          nothing to rattle loose. We build them a few hundred at a time, we service
-          what we sell, and we publish the range figures we actually measured.
-        </p>
-
-        <ul class="stats">
-          <li class="stat"><b class="stat__n" data-to="12">0</b><span>Years on the road</span></li>
-          <li class="stat"><b class="stat__n" data-to="48" data-suffix="+">0</b><span>Service points</span></li>
-          <li class="stat"><b class="stat__n" data-to="26" data-suffix="k">0</b><span>Riders delivered</span></li>
-          <li class="stat"><b class="stat__n" data-to="130" data-suffix=" km">0</b><span>Best-case range</span></li>
-        </ul>
-
-        <a class="btn btn--ink" href="#collection">
-          <span>See the collection</span><i data-lucide="arrow-right"></i>
-        </a>
-      </div>
-
     </div>
+    <p class="mani__text" id="mani">Hazra started as one frame, one battery and a stubborn idea — that an electric scooter should feel like something you *want* to ride, not something you settle for. Every model shares the same spine: a swappable pack, a torque map written for stop-start traffic, and a body pressed in one piece so nothing rattles loose. We publish the range we *actually* measured.</p>
   </div>
 </section>
 
-
-<!-- ══════════ COLLECTION ══════════
-     Card grid. Markup is uniform; script.js only handles the scroll-in
-     stagger, the swatch retint and the pointer-tracked shine. -->
+<!-- ══════════ COLLECTION ══════════ -->
 <section class="coll" id="collection">
-  <div class="wrap">
-
-    <header class="sec__head sec__head--row">
+  <div class="coll__pin">
+    <div class="wrap head" style="margin:0">
       <div>
-        <p class="eyebrow"><i class="sq"></i>THE COLLECTION</p>
-        <h2 class="sec__title reveal-up">Where the range<br><span class="hl">meets the road.</span></h2>
+        <div class="kicker scr"><b>02</b> The electric family</div>
+        <h2 class="h2" style="margin-top:14px">Six models. <span class="it grad">One</span> spine.</h2>
       </div>
-      <a class="link" href="#">View complete collection<i data-lucide="arrow-up-right"></i></a>
-    </header>
-
-    <div class="coll__grid" id="collGrid">
-
-      <article class="card" style="--c:#7b2ff7">
-        <div class="card__media">
-          <span class="card__badge"><i data-lucide="shield-check"></i>4 Years Warranty</span>
-          <span class="card__360">360&deg;</span>
-          <img class="card__img" src="assets/scutie_light.webp" alt="Matic S1">
-          <i class="card__wash"></i>
-          <i class="card__shine"></i>
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+        <div class="seg" id="chem" aria-label="Battery type">
+          <i></i><button class="on" data-chem="gr">Graphene</button><button data-chem="li">Lithium‑ion</button>
         </div>
-        <div class="card__body">
-          <div class="card__rate"><i data-lucide="star"></i><b>4.8</b><span>· 212 reviews</span></div>
-          <h3 class="card__name">Matic S1</h3>
-          <div class="card__chips">
-            <span><i data-lucide="battery-charging"></i>100 km Range</span>
-            <span><i data-lucide="zap"></i>High Speed</span>
-          </div>
-          <div class="card__colors" role="group" aria-label="Available colours">
-            <button class="sw is-on" style="--c:#7b2ff7" aria-label="Violet"></button>
-            <button class="sw" style="--c:#12a5e0" aria-label="Cyan"></button>
-            <button class="sw" style="--c:#f0532b" aria-label="Flame"></button>
-          </div>
-          <div class="card__price">
-            <p class="card__plabel">Ex&#8209;showroom &mdash; starts at</p>
-            <div class="card__vars">
-              <button class="var"><b>&#8377;61,062</b><span>60V / 32AH Graphene</span></button>
-              <button class="var"><b>&#8377;72,679</b><span>60V / 25AH Li&#8209;ion</span></button>
-            </div>
-            <p class="card__note">*Without GST</p>
-          </div>
-          <div class="card__acts">
-            <a class="btn btn--ghost" href="#">Explore</a>
-            <a class="btn btn--ink" href="#"><span>Test Ride</span><i data-lucide="bike"></i></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" style="--c:#241640">
-        <div class="card__media">
-          <span class="card__badge"><i data-lucide="shield-check"></i>4 Years Warranty</span>
-          <img class="card__img" src="assets/dark_scutie.webp" alt="Matic Pro">
-          <i class="card__wash"></i>
-          <i class="card__shine"></i>
-        </div>
-        <div class="card__body">
-          <div class="card__rate"><i data-lucide="star"></i><b>4.9</b><span>· 388 reviews</span></div>
-          <h3 class="card__name">Matic Pro</h3>
-          <div class="card__chips">
-            <span><i data-lucide="battery-charging"></i>120 km Range</span>
-            <span><i data-lucide="zap"></i>High Speed</span>
-          </div>
-          <div class="card__colors" role="group" aria-label="Available colours">
-            <button class="sw is-on" style="--c:#241640" aria-label="Indigo"></button>
-            <button class="sw" style="--c:#f7941d" aria-label="Amber"></button>
-            <button class="sw" style="--c:#a41fbf" aria-label="Magenta"></button>
-          </div>
-          <div class="card__price">
-            <p class="card__plabel">Ex&#8209;showroom &mdash; starts at</p>
-            <div class="card__vars">
-              <button class="var"><b>&#8377;79,400</b><span>72V / 40AH Li&#8209;ion</span></button>
-              <button class="var"><b>&#8377;88,150</b><span>72V / 45AH Li&#8209;ion</span></button>
-            </div>
-            <p class="card__note">*Without GST</p>
-          </div>
-          <div class="card__acts">
-            <a class="btn btn--ghost" href="#">Explore</a>
-            <a class="btn btn--ink" href="#"><span>Test Ride</span><i data-lucide="bike"></i></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" style="--c:#f0532b">
-        <div class="card__media">
-          <span class="card__badge"><i data-lucide="shield-check"></i>4 Years Warranty</span>
-          <img class="card__img" src="assets/scutie_light.webp" alt="Matic Eco">
-          <i class="card__wash"></i>
-          <i class="card__shine"></i>
-        </div>
-        <div class="card__body">
-          <div class="card__rate"><i data-lucide="star"></i><b>4.7</b><span>· 156 reviews</span></div>
-          <h3 class="card__name">Matic Eco</h3>
-          <div class="card__chips">
-            <span><i data-lucide="battery-charging"></i>130 km Range</span>
-            <span><i data-lucide="feather"></i>Low Speed</span>
-          </div>
-          <div class="card__colors" role="group" aria-label="Available colours">
-            <button class="sw is-on" style="--c:#f0532b" aria-label="Flame"></button>
-            <button class="sw" style="--c:#efeaf8" aria-label="Pearl"></button>
-            <button class="sw" style="--c:#12a5e0" aria-label="Cyan"></button>
-          </div>
-          <div class="card__price">
-            <p class="card__plabel">Ex&#8209;showroom &mdash; starts at</p>
-            <div class="card__vars">
-              <button class="var"><b>&#8377;54,900</b><span>60V / 32AH Graphene</span></button>
-              <button class="var"><b>&#8377;66,300</b><span>60V / 25AH Li&#8209;ion</span></button>
-            </div>
-            <p class="card__note">*Without GST</p>
-          </div>
-          <div class="card__acts">
-            <a class="btn btn--ghost" href="#">Explore</a>
-            <a class="btn btn--ink" href="#"><span>Test Ride</span><i data-lucide="bike"></i></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" style="--c:#a41fbf">
-        <div class="card__media">
-          <span class="card__badge"><i data-lucide="shield-check"></i>4 Years Warranty</span>
-          <img class="card__img" src="assets/dark_scutie.webp" alt="Matic City">
-          <i class="card__wash"></i>
-          <i class="card__shine"></i>
-        </div>
-        <div class="card__body">
-          <div class="card__rate"><i data-lucide="star"></i><b>4.6</b><span>· 94 reviews</span></div>
-          <h3 class="card__name">Matic City</h3>
-          <div class="card__chips">
-            <span><i data-lucide="battery-charging"></i>85 km Range</span>
-            <span><i data-lucide="feather"></i>Low Speed</span>
-          </div>
-          <div class="card__colors" role="group" aria-label="Available colours">
-            <button class="sw is-on" style="--c:#a41fbf" aria-label="Magenta"></button>
-            <button class="sw" style="--c:#241640" aria-label="Indigo"></button>
-            <button class="sw" style="--c:#7b2ff7" aria-label="Violet"></button>
-          </div>
-          <div class="card__price">
-            <p class="card__plabel">Ex&#8209;showroom &mdash; starts at</p>
-            <div class="card__vars">
-              <button class="var"><b>&#8377;49,750</b><span>48V / 28AH Graphene</span></button>
-              <button class="var"><b>&#8377;58,900</b><span>48V / 24AH Li&#8209;ion</span></button>
-            </div>
-            <p class="card__note">*Without GST</p>
-          </div>
-          <div class="card__acts">
-            <a class="btn btn--ghost" href="#">Explore</a>
-            <a class="btn btn--ink" href="#"><span>Test Ride</span><i data-lucide="bike"></i></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" style="--c:#f7941d">
-        <div class="card__media">
-          <span class="card__badge"><i data-lucide="shield-check"></i>4 Years Warranty</span>
-          <img class="card__img" src="assets/scutie_light.webp" alt="Matic Lite">
-          <i class="card__wash"></i>
-          <i class="card__shine"></i>
-        </div>
-        <div class="card__body">
-          <div class="card__rate"><i data-lucide="star"></i><b>4.5</b><span>· 61 reviews</span></div>
-          <h3 class="card__name">Matic Lite</h3>
-          <div class="card__chips">
-            <span><i data-lucide="battery-charging"></i>50 km Range</span>
-            <span><i data-lucide="feather"></i>Low Speed</span>
-          </div>
-          <div class="card__colors" role="group" aria-label="Available colours">
-            <button class="sw is-on" style="--c:#f7941d" aria-label="Amber"></button>
-            <button class="sw" style="--c:#efeaf8" aria-label="Pearl"></button>
-            <button class="sw" style="--c:#f0532b" aria-label="Flame"></button>
-          </div>
-          <div class="card__price">
-            <p class="card__plabel">Ex&#8209;showroom &mdash; starts at</p>
-            <div class="card__vars">
-              <button class="var"><b>&#8377;42,400</b><span>48V / 24AH Graphene</span></button>
-              <button class="var"><b>&#8377;51,100</b><span>48V / 20AH Li&#8209;ion</span></button>
-            </div>
-            <p class="card__note">*Without GST</p>
-          </div>
-          <div class="card__acts">
-            <a class="btn btn--ghost" href="#">Explore</a>
-            <a class="btn btn--ink" href="#"><span>Test Ride</span><i data-lucide="bike"></i></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" style="--c:#efeaf8">
-        <div class="card__media">
-          <span class="card__badge"><i data-lucide="shield-check"></i>4 Years Warranty</span>
-          <img class="card__img" src="assets/dark_scutie.webp" alt="Matic X">
-          <i class="card__wash"></i>
-          <i class="card__shine"></i>
-        </div>
-        <div class="card__body">
-          <div class="card__rate"><i data-lucide="star"></i><b>5.0</b><span>· 28 reviews</span></div>
-          <h3 class="card__name">Matic X</h3>
-          <div class="card__chips">
-            <span><i data-lucide="battery-charging"></i>140 km Range</span>
-            <span><i data-lucide="zap"></i>High Speed</span>
-          </div>
-          <div class="card__colors" role="group" aria-label="Available colours">
-            <button class="sw is-on" style="--c:#efeaf8" aria-label="Pearl"></button>
-            <button class="sw" style="--c:#241640" aria-label="Indigo"></button>
-            <button class="sw" style="--c:#12a5e0" aria-label="Cyan"></button>
-          </div>
-          <div class="card__price">
-            <p class="card__plabel">Ex&#8209;showroom &mdash; starts at</p>
-            <div class="card__vars">
-              <button class="var"><b>&#8377;1,04,900</b><span>72V / 45AH Li&#8209;ion</span></button>
-              <button class="var"><b>&#8377;1,19,500</b><span>72V / 60AH Li&#8209;ion</span></button>
-            </div>
-            <p class="card__note">*Without GST</p>
-          </div>
-          <div class="card__acts">
-            <a class="btn btn--ghost" href="#">Explore</a>
-            <a class="btn btn--ink" href="#"><span>Test Ride</span><i data-lucide="bike"></i></a>
-          </div>
-        </div>
-      </article>
-
-    </div>
-
-    <p class="coll__foot"><i class="sq"></i>
-      Prices are indicative and vary by configuration and location.
-    </p>
-  </div>
-</section>
-
-
-<!-- ══════════ WHY CHOOSE ══════════
-     Split rail: the pitch sticks on the left while six reasons scroll past
-     on the right. Each reason is a hairline row, not a box — the brand rule
-     and the number are the only chrome. A keyword ticker closes the block. -->
-<section class="why" id="why">
-  <div class="wrap">
-
-    <div class="why__grid">
-
-      <header class="why__rail">
-        <p class="eyebrow"><i class="sq"></i>WHY HAZRA ELECTRICAL BIKE</p>
-        <h2 class="sec__title reveal-up">
-          Premium where<br><span class="hl">it matters most.</span>
-        </h2>
-        <p class="why__lead reveal-up">
-          Clean design, stable range, quiet power and service confidence &mdash;
-          tuned for everyday Indian riding, not for a spec sheet.
-        </p>
-        <a class="btn btn--ink why__cta" href="#collection">
-          <span>Start with a test ride</span><i data-lucide="bike"></i>
-        </a>
-      </header>
-
-      <ol class="why__list">
-
-        <li class="why__item">
-          <span class="why__n">01</span>
-          <div class="why__body">
-            <h3 class="why__t"><i data-lucide="wind"></i>Smooth Control</h3>
-            <p class="why__d">Quiet riding tuned for city traffic and everyday control.</p>
-          </div>
-        </li>
-
-        <li class="why__item">
-          <span class="why__n">02</span>
-          <div class="why__body">
-            <h3 class="why__t"><i data-lucide="battery-charging"></i>Range Confidence</h3>
-            <p class="why__d">Li&#8209;ion and lead&#8209;graphene packs, both charged from a wall socket.</p>
-          </div>
-        </li>
-
-        <li class="why__item">
-          <span class="why__n">03</span>
-          <div class="why__body">
-            <h3 class="why__t"><i data-lucide="shield-check"></i>Built Tough</h3>
-            <p class="why__d">Durable frame, confident braking, dealer&#8209;backed service readiness.</p>
-          </div>
-        </li>
-
-        <li class="why__item">
-          <span class="why__n">04</span>
-          <div class="why__body">
-            <h3 class="why__t"><i data-lucide="armchair"></i>Daily Comfort</h3>
-            <p class="why__d">Comfortable ergonomics and simple controls across the model family.</p>
-          </div>
-        </li>
-
-        <li class="why__item">
-          <span class="why__n">05</span>
-          <div class="why__body">
-            <h3 class="why__t"><i data-lucide="map-pin"></i>Dealer Network</h3>
-            <p class="why__d">City&#8209;wise test rides and a dealership structure that keeps growing.</p>
-          </div>
-        </li>
-
-        <li class="why__item">
-          <span class="why__n">06</span>
-          <div class="why__body">
-            <h3 class="why__t"><i data-lucide="sparkles"></i>Premium Finish</h3>
-            <p class="why__d">Projector LED, hydraulic suspension, modern city&#8209;ready detailing.</p>
-          </div>
-        </li>
-
-      </ol>
-    </div>
-  </div>
-
-  <!-- keyword ticker — the track is duplicated so the loop has no seam -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker__track">
-      <span>Easy charging</span><i class="sq"></i>
-      <span>Dealer network</span><i class="sq"></i>
-      <span>Warranty support</span><i class="sq"></i>
-      <span>Test ride</span><i class="sq"></i>
-      <span>Everyday range</span><i class="sq"></i>
-      <span>Quiet power</span><i class="sq"></i>
-    </div>
-    <div class="ticker__track">
-      <span>Easy charging</span><i class="sq"></i>
-      <span>Dealer network</span><i class="sq"></i>
-      <span>Warranty support</span><i class="sq"></i>
-      <span>Test ride</span><i class="sq"></i>
-      <span>Everyday range</span><i class="sq"></i>
-      <span>Quiet power</span><i class="sq"></i>
-    </div>
-  </div>
-</section>
-
-
-<!-- ══════════ FEATURES ══════════
-     Scroll-scrubbed model window. .feat__drive is a tall driver; .feat__pin
-     is sticky inside it, so scrolling never leaves the section — it only
-     feeds --fi (0 → N-1), the fractional slide index.
-
-     Every slide, rail value, arc name and dot reads its own --n against --fi
-     and positions itself off that one number. JS writes --fi; nothing else.
-     Squared distance (--d * --d) does the fade, so the active item is the
-     only one at full opacity and neighbours trail off symmetrically. -->
-<section class="feat" id="features">
-  <div class="feat__drive" id="featDrive">
-    <div class="feat__pin">
-      <div class="feat__window">
-
-        <header class="feat__head">
-          <p class="eyebrow"><i class="sq"></i>THE FEATURE WINDOW</p>
-          <h2 class="feat__title reveal-up">One frame,<br><span class="hl">four ways to ride.</span></h2>
-        </header>
-
-        <!-- left rail: the icon and label hold still, the value swaps with the
-             slide. Decorative — .fslide__body carries the same numbers to
-             assistive tech, one honest list per model. -->
-        <ul class="feat__rail" aria-hidden="true">
-          <li class="spec">
-            <i class="spec__ico" data-lucide="route"></i>
-            <div class="spec__co">
-              <span class="spec__k">Range</span>
-              <span class="spec__vs"><b style="--n:0">100<em>km</em></b><b style="--n:1">120<em>km</em></b><b style="--n:2">90<em>km</em></b><b style="--n:3">80<em>km</em></b></span>
-            </div>
-          </li>
-          <li class="spec">
-            <i class="spec__ico" data-lucide="gauge"></i>
-            <div class="spec__co">
-              <span class="spec__k">Top speed</span>
-              <span class="spec__vs"><b style="--n:0">65<em>km/h</em></b><b style="--n:1">75<em>km/h</em></b><b style="--n:2">70<em>km/h</em></b><b style="--n:3">55<em>km/h</em></b></span>
-            </div>
-          </li>
-          <li class="spec">
-            <i class="spec__ico" data-lucide="battery-charging"></i>
-            <div class="spec__co">
-              <span class="spec__k">Battery</span>
-              <span class="spec__vs"><b style="--n:0">60V<em>32AH</em></b><b style="--n:1">72V<em>40AH</em></b><b style="--n:2">60V<em>30AH</em></b><b style="--n:3">48V<em>24AH</em></b></span>
-            </div>
-          </li>
-        </ul>
-
-        <!-- the product deck -->
-        <div class="feat__deck" id="featDeck">
-
-          <article class="fslide" style="--n:0;--c:#7b2ff7;--fx:hue-rotate(238deg) saturate(1.18)">
-            <div class="fslide__media">
-              <i class="fslide__halo"></i>
-              <i class="fslide__floor"></i>
-              <img class="fslide__img" src="assets/storm.webp" alt="Matic S1 in violet" decoding="async">
-            </div>
-            <div class="fslide__body">
-              <h3 class="fslide__name">Matic S1</h3>
-              <p class="fslide__chips"><span>100 km</span><span>65 km/h</span><span>60V 32AH</span></p>
-            </div>
-          </article>
-
-          <article class="fslide" style="--n:1;--c:#241640;--fx:hue-rotate(206deg) saturate(.5) brightness(.86)">
-            <div class="fslide__media">
-              <i class="fslide__halo"></i>
-              <i class="fslide__floor"></i>
-              <img class="fslide__img" src="assets/storm.webp" alt="Matic Pro in matte indigo" loading="lazy" decoding="async">
-            </div>
-            <div class="fslide__body">
-              <h3 class="fslide__name">Matic Pro</h3>
-              <p class="fslide__chips"><span>120 km</span><span>75 km/h</span><span>72V 40AH</span></p>
-            </div>
-          </article>
-
-          <article class="fslide" style="--n:2;--c:#f0532b;--fx:hue-rotate(-14deg) saturate(1.3)">
-            <div class="fslide__media">
-              <i class="fslide__halo"></i>
-              <i class="fslide__floor"></i>
-              <img class="fslide__img" src="assets/storm.webp" alt="Matic X in signal flame" loading="lazy" decoding="async">
-            </div>
-            <div class="fslide__body">
-              <h3 class="fslide__name">Matic X</h3>
-              <p class="fslide__chips"><span>90 km</span><span>70 km/h</span><span>60V 30AH</span></p>
-            </div>
-          </article>
-
-          <article class="fslide" style="--n:3;--c:#eee9f7;--fx:saturate(.1) brightness(1.24)">
-            <div class="fslide__media">
-              <i class="fslide__halo"></i>
-              <i class="fslide__floor"></i>
-              <img class="fslide__img" src="assets/storm.webp" alt="Matic Air in pearl white" loading="lazy" decoding="async">
-            </div>
-            <div class="fslide__body">
-              <h3 class="fslide__name">Matic Air</h3>
-              <p class="fslide__chips"><span>80 km</span><span>55 km/h</span><span>48V 24AH</span></p>
-            </div>
-          </article>
-
-        </div>
-
-        <!-- right edge pagination -->
-        <ol class="feat__dots" id="featDots">
-          <li><button class="fdot" style="--n:0" data-go="0" aria-label="Matic S1"></button></li>
-          <li><button class="fdot" style="--n:1" data-go="1" aria-label="Matic Pro"></button></li>
-          <li><button class="fdot" style="--n:2" data-go="2" aria-label="Matic X"></button></li>
-          <li><button class="fdot" style="--n:3" data-go="3" aria-label="Matic Air"></button></li>
-        </ol>
-
-        <!-- bottom-left SKU / bottom-right finish, both swap on --fi -->
-        <p class="feat__item"><span class="swap" style="--n:0">ITEM: 10009601</span><span class="swap" style="--n:1">ITEM: 10009602</span><span class="swap" style="--n:2">ITEM: 10009603</span><span class="swap" style="--n:3">ITEM: 10009604</span></p>
-        <p class="feat__finish"><span class="swap" style="--n:0">VIOLET GLOSS</span><span class="swap" style="--n:1">MATTE INDIGO</span><span class="swap" style="--n:2">SIGNAL FLAME</span><span class="swap" style="--n:3">PEARL WHITE</span></p>
-
-        <!-- arc dial: ticks sit still, the name ring rotates under the cursor -->
-        <div class="feat__arc" aria-hidden="true">
-          <i class="arc__cursor"></i>
-          <div class="arc__ticks" id="arcTicks"></div>
-          <div class="arc__ring">
-            <b class="arc__name" style="--n:0">Matic S1</b>
-            <b class="arc__name" style="--n:1">Matic Pro</b>
-            <b class="arc__name" style="--n:2">Matic X</b>
-            <b class="arc__name" style="--n:3">Matic Air</b>
-          </div>
-        </div>
-
+        <span style="font:600 12px var(--mono)" id="collCount">01 / 06</span>
+        <div class="prog" id="collProg"><i></i></div>
       </div>
     </div>
+    <div class="coll__track" id="collTrack"></div>
   </div>
 </section>
 
-
-
-<!-- ══════════ PERFORMANCE STATS ══════════
-     Four numbers, one rule each. The count-up is JS; the cell entrance and
-     the gradient hairline that grows on hover are CSS off --i. -->
-<section class="perf" id="performance">
+<!-- ══════════ HIGHLIGHTS — stacking cards ══════════ -->
+<section class="hl" id="highlights">
   <div class="wrap">
+    <div class="head">
+      <div><div class="kicker scr"><b>03</b> Get the highlights</div>
+      <h2 class="h2" style="margin-top:14px" data-anim="rise">Five reasons, <span class="it" style="color:var(--violet)">stacked.</span></h2></div>
+      <p class="lead" data-anim="up">Keep scrolling. Each card settles on the one before it, the way a good commute settles into routine.</p>
+    </div>
+    <div class="stack" id="stack"></div>
+  </div>
+</section>
 
-    <header class="sec__head sec__head--row">
+<!-- ══════════ FINDER QUIZ ══════════ -->
+<section class="find" id="finder">
+  <div class="wrap">
+    <div class="find__box" data-anim="scale">
+      <div class="cut cut--tr"><span class="tag tag--ink"><i data-lucide="timer"></i>30 seconds</span></div>
       <div>
-        <p class="eyebrow"><i class="sq"></i>PERFORMANCE</p>
-        <h2 class="sec__title reveal-up">Engineered for everyday<br><span class="hl">performance.</span></h2>
+        <div class="kicker scr"><b>04</b> Find my scooter</div>
+        <h2 class="h2" style="margin-top:14px;font-size:clamp(44px,5.5vw,84px)">Three questions. <span class="it" style="color:var(--flame)">One match.</span></h2>
+        <p style="color:var(--ink-2);margin-top:16px;max-width:360px">Tell us how you ride and we'll point you to the model that fits — no sales call needed.</p>
+        <div class="find__steps" id="fsteps"><i></i><i></i><i></i><i></i></div>
       </div>
-      <p class="perf__lead reveal-up">
-        Real range on real roads, a charge that fits a working day, and a dealer
-        network close enough to matter. The confidence stays where it belongs
-        &mdash; under the rider.
-      </p>
-    </header>
-
-    <ol class="perf__grid">
-      <li class="perf__cell" style="--i:0">
-        <b class="perf__n"><span class="perf__v" data-to="200">0</span><em>Km</em></b>
-        <h3 class="perf__t">Top Range</h3>
-        <p class="perf__d">Distance built for long city commutes and daily riding.</p>
-      </li>
-      <li class="perf__cell" style="--i:1">
-        <b class="perf__n"><span class="perf__v" data-to="5" data-prefix="4&ndash;">0</span><em>Hours</em></b>
-        <h3 class="perf__t">Charging Time</h3>
-        <p class="perf__d">Quick recharge that fits between two ordinary errands.</p>
-      </li>
-      <li class="perf__cell" style="--i:2">
-        <b class="perf__n"><span class="perf__v" data-to="400" data-suffix="+">0</span></b>
-        <h3 class="perf__t">Dealers Pan India</h3>
-        <p class="perf__d">Dealer&#8209;backed ownership confidence for daily Indian riding.</p>
-      </li>
-      <li class="perf__cell" style="--i:3">
-        <b class="perf__n"><span class="perf__v" data-to="5" data-prefix="Up to ">0</span><em>Years</em></b>
-        <h3 class="perf__t">Warranty</h3>
-        <p class="perf__d">Backed by durable engineering and after&#8209;sales support.</p>
-      </li>
-    </ol>
-
+      <div class="find__stage" id="fstage"></div>
+    </div>
   </div>
 </section>
 
+<!-- ══════════ UP CLOSE — hotspots ══════════ -->
+<section class="close" id="upclose">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="kicker scr"><b>05</b> Up close</div>
+      <h2 class="h2" style="margin-top:14px" data-anim="clip">The parts you <span class="it grad">feel.</span></h2></div>
+      <p class="lead" data-anim="up">Tap a hotspot — or just watch, it walks itself through.</p>
+    </div>
+    <div class="close__grid">
+      <div class="close__img" id="cimg" data-anim="iris" data-cursor="Tap">
+        <img src="assets/scutie_light.webp" alt="Hazra scooter detail view">
+      </div>
+      <div class="close__panel" data-anim="right">
+        <div class="close__body" id="cbody"></div>
+        <div class="close__nav" id="cnav"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<!-- ══════════ NEWS ══════════
-     Bento: one tall lead tile, one wide tile, two half tiles. Each tile is a
-     photo with a scrim; the label block sits on the floor of the tile and
-     lifts on hover while the photo scales under it. --pos regrades the crop
-     so one product shot can play four different pictures. -->
+<!-- ══════════ DARK BLOCK ══════════ -->
+<div class="dark">
+<section class="calc" id="savings">
+  <div class="wrap">
+    <div class="kicker scr"><b>06</b> Running-cost calculator</div>
+    <h2 class="h2" style="margin-top:14px" data-anim="clip">What petrol is <span class="it" style="color:var(--orange)">really</span> costing you.</h2>
+    <div class="calc__grid">
+      <div data-anim="left">
+        <label>Daily ride <output id="oKm">40 km</output></label>
+        <input class="range" id="km" type="range" min="5" max="150" value="40">
+        <label>Petrol price <output id="oPet">₹105 / L</output></label>
+        <input class="range" id="pet" type="range" min="90" max="120" value="105">
+        <label>Electricity tariff <output id="oUnit">₹8 / unit</output></label>
+        <input class="range" id="unit" type="range" min="4" max="14" value="8">
+        <label>Years of riding <output id="oYr">4 years</output></label>
+        <input class="range" id="yrs" type="range" min="1" max="10" value="4">
+        <div class="bars">
+          <div><span>Petrol</span><i style="--bc:#f3efe7;--w:100%"></i><span id="tP">₹0</span></div>
+          <div><span>Hazra EV</span><i style="--bc:var(--flame);--w:10%" id="bE"></i><span id="tE">₹0</span></div>
+        </div>
+        <p class="calc__note">Monthly running cost at 30 riding days. Assumes a petrol scooter at 45 km/L and an EV using ~3 units per 100 km. Estimate only.</p>
+      </div>
+      <div class="calc__out" data-anim="scale">
+        <div class="calc__cell calc__cell--big"><span>What you keep in <em id="yrTxt" style="font-style:normal">4 years</em></span><b id="sYears">₹0</b></div>
+        <div class="calc__cell"><span>Per month</span><b id="sMonth">₹0</b></div>
+        <div class="calc__cell"><span>Cost per km</span><b id="sKm">₹0</b></div>
+        <div class="calc__cell"><span>CO₂ avoided / yr</span><b id="sCo2">0 kg</b></div>
+        <div class="calc__cell"><span>Trees' worth</span><b id="sTree">0</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="batt">
+  <div class="wrap">
+    <div class="kicker scr"><b>07</b> Choose your battery</div>
+    <h2 class="h2" style="margin-top:14px" data-anim="blur">Graphene or <span class="it grad">lithium?</span></h2>
+    <div class="batt__grid">
+      <div class="flip" tabindex="0" role="button" aria-label="Lead-graphene details" data-anim="left" data-cursor="Flip">
+        <div class="flip__f">
+          <div class="cell-ico"><i style="--k:0;--c:var(--orange)"></i><i style="--k:1;--c:var(--orange)"></i><i style="--k:2;--c:var(--orange)"></i><i style="--k:3;--c:var(--orange)"></i></div>
+          <div><h3>Lead<br>Graphene</h3><p style="opacity:.7;margin:10px 0 18px">The value pick. Lower upfront price, tough in heat, easy to replace.</p><span class="flip__cta"><i data-lucide="rotate-3d"></i> Tap to compare</span></div>
+        </div>
+        <div class="flip__b">
+          <h3 style="font-size:36px">Graphene</h3>
+          <ul><li>Typical pack <b>60V / 32AH</b></li><li>Charge time <b>6–8 h</b></li><li>Cycle life <b>~600</b></li><li>Weight <b>Heavier</b></li><li>Starts from <b>₹42,400</b></li></ul>
+          <span class="flip__cta"><i data-lucide="rotate-ccw"></i> Tap to flip back</span>
+        </div>
+      </div>
+      <div class="flip" tabindex="0" role="button" aria-label="Lithium-ion details" data-anim="right" data-cursor="Flip">
+        <div class="flip__f">
+          <div class="cell-ico"><i style="--k:0;--c:var(--blue)"></i><i style="--k:1;--c:var(--blue)"></i><i style="--k:2;--c:var(--blue)"></i><i style="--k:3;--c:var(--blue)"></i></div>
+          <div><h3>Lithium<br>Ion</h3><p style="opacity:.7;margin:10px 0 18px">The range pick. Lighter, faster to charge, lasts years longer.</p><span class="flip__cta"><i data-lucide="rotate-3d"></i> Tap to compare</span></div>
+        </div>
+        <div class="flip__b">
+          <h3 style="font-size:36px">Li‑ion</h3>
+          <ul><li>Typical pack <b>72V / 45AH</b></li><li>Charge time <b>4–5 h</b></li><li>Cycle life <b>~1,500+</b></li><li>Weight <b>Lighter</b></li><li>Starts from <b>₹51,100</b></li></ul>
+          <span class="flip__cta"><i data-lucide="rotate-ccw"></i> Tap to flip back</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ══════════ GOOGLE RATING + REVIEWS ══════════ -->
+<section class="rev" id="reviews">
+  <div class="wrap rev__head">
+    <div>
+      <div class="kicker scr"><b>08</b> What riders say</div>
+      <h2 class="h2" style="margin-top:14px" data-anim="up">Rated by riders, <span class="it" style="color:var(--flame)">not ads.</span></h2>
+      <!-- PROTOTYPE: rating + reviews are SAMPLE content. Replace with the live
+           Google Places feed (rating, user_ratings_total, reviews) via website/api. -->
+      <p class="sample-note">Sample data · connect Google Places for live reviews</p>
+    </div>
+    <div class="gscore" id="gscore" data-anim="scale">
+      <div class="gscore__big">
+        <b>4.8</b>
+        <span class="gstars" style="--pct:96%">★★★★★</span>
+        <small>1,284 reviews</small>
+      </div>
+      <div class="gbars">
+        <div>5<i style="--w:84%;--d:.1s"></i>84%</div>
+        <div>4<i style="--w:10%;--d:.2s"></i>10%</div>
+        <div>3<i style="--w:3%;--d:.3s"></i>3%</div>
+        <div>2<i style="--w:1%;--d:.4s"></i>1%</div>
+        <div>1<i style="--w:2%;--d:.5s"></i>2%</div>
+      </div>
+      <div class="gscore__foot">
+        <span class="glogo"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.8a14.5 14.5 0 0 1 0-9.6l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4.1-13.6-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Google Reviews</span>
+        <a class="btn btn--ink mag" href="#" style="padding:12px 18px">Write a review <i data-lucide="pen-line"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="rmarq" id="rmarq" data-cursor="Pause"></div>
+</section>
+
+<!-- ══════════ JOURNEY ══════════ -->
+<section class="jour">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="kicker scr"><b>09</b> From showroom to street</div>
+      <h2 class="h2" style="margin-top:14px" data-anim="clip">Four steps to <span class="it grad">your keys.</span></h2></div>
+    </div>
+    <div class="jour__wrap" id="jour">
+      <svg class="jour__svg" preserveAspectRatio="none" viewBox="0 0 1000 400"><path id="jpath" vector-effect="non-scaling-stroke" d="M60,80 C200,80 220,320 380,320 S560,80 640,80 S820,320 960,320"/></svg>
+      <div class="jour__steps">
+        <div class="step" data-anim="tilt" style="--d:0s"><span class="step__n">01</span><span class="step__ico"><i data-lucide="calendar-check"></i></span><h3>Book a test ride</h3><p>Pick a model and a dealer. We call back within a working day.</p></div>
+        <div class="step" data-anim="tilt" style="--d:.12s"><span class="step__n">02</span><span class="step__ico"><i data-lucide="bike"></i></span><h3>Ride it your way</h3><p>Your route, your traffic. Bring the person who'll ride pillion.</p></div>
+        <div class="step" data-anim="tilt" style="--d:.24s"><span class="step__n">03</span><span class="step__ico"><i data-lucide="file-check-2"></i></span><h3>Finance &amp; paperwork</h3><p>EMI options, registration and insurance handled at the dealership.</p></div>
+        <div class="step" data-anim="tilt" style="--d:.36s"><span class="step__n">04</span><span class="step__ico"><i data-lucide="shield-check"></i></span><h3>Register warranty</h3><p>Activate free or extended cover in the app and you're set.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ QUICK ACTIONS ══════════ -->
+<section class="qa">
+  <div class="wrap">
+    <div class="qa__grid">
+      <a class="qtile" href="#ride" style="--qc:var(--flame)" data-anim="up" data-cursor="Go"><span class="qtile__ico"><i data-lucide="bike"></i></span><div><small>Free · 20 min</small><h3>Book test ride</h3></div></a>
+      <a class="qtile" href="products.html" style="--qc:var(--violet);--d:.06s" data-anim="up" data-cursor="Go"><span class="qtile__ico"><i data-lucide="git-compare-arrows"></i></span><div><small>Side by side</small><h3>Compare models</h3></div></a>
+      <a class="qtile" href="warranty-free.html" style="--qc:var(--blue);--d:.12s" data-anim="up" data-cursor="Go"><span class="qtile__ico"><i data-lucide="shield-check"></i></span><div><small>Takes 2 min</small><h3>Register warranty</h3></div></a>
+      <a class="qtile" href="#contact" style="--qc:var(--magenta);--d:.18s" data-anim="up" data-cursor="Go"><span class="qtile__ico"><i data-lucide="headset"></i></span><div><small>Mon–Sat</small><h3>Get support</h3></div></a>
+      <a class="qtile" href="become-a-dealer.html" style="--qc:var(--orange);--d:.24s" data-anim="up" data-cursor="Go"><span class="qtile__ico"><i data-lucide="store"></i></span><div><small>Grow with us</small><h3>Become a dealer</h3></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ NEWSROOM ══════════ -->
 <section class="news" id="news">
   <div class="wrap">
-
-    <header class="sec__head sec__head--row">
-      <div>
-        <p class="eyebrow"><i class="sq"></i>NEWSROOM</p>
-        <h2 class="sec__title reveal-up">
-          Smart battery technology.<br>
-          Confident performance.<br>
-          <span class="hl">Designed for everyday India.</span>
-        </h2>
-      </div>
-      <a class="link" href="#insights">All newsroom stories<i data-lucide="arrow-up-right"></i></a>
-    </header>
-
-    <div class="bento">
-
-      <article class="bento__c bento__c--lead" style="--pos:38% 62%;--tint:var(--brand-violet)">
-        <img class="bento__img" src="assets/dark_scutie.webp" alt="Battery pack detail">
-        <i class="bento__scrim"></i>
-        <span class="bento__tag"><i data-lucide="battery-charging"></i>Battery</span>
-        <div class="bento__body">
-          <h3 class="bento__t">Range Confidence</h3>
-          <p class="bento__d">Battery support built for daily Indian roads.</p>
-        </div>
-      </article>
-
-      <article class="bento__c bento__c--wide" style="--pos:72% 34%;--tint:var(--brand-blue)">
-        <img class="bento__img" src="assets/dark_scutie.webp" alt="Cockpit and controls">
-        <i class="bento__scrim"></i>
-        <span class="bento__tag"><i data-lucide="zap"></i>Control</span>
-        <div class="bento__body">
-          <h3 class="bento__t">Smooth Control</h3>
-          <p class="bento__d">Quiet, predictable riding for daily city traffic.</p>
-        </div>
-      </article>
-
-      <article class="bento__c" style="--pos:24% 78%;--tint:var(--brand-magenta)">
-        <img class="bento__img" src="assets/scutie_light.webp" alt="Dealer handover">
-        <i class="bento__scrim"></i>
-        <span class="bento__tag"><i data-lucide="map-pin"></i>Network</span>
-        <div class="bento__body">
-          <h3 class="bento__t">Dealer Support</h3>
-          <p class="bento__d">Built around service reach, diagnostics and local ownership confidence.</p>
-        </div>
-      </article>
-
-      <article class="bento__c" style="--pos:84% 66%;--tint:var(--brand-flame)">
-        <img class="bento__img" src="assets/scutie_light.webp" alt="Suspension and warranty seal">
-        <i class="bento__scrim"></i>
-        <span class="bento__tag"><i data-lucide="shield-check"></i>Warranty</span>
-        <div class="bento__body">
-          <h3 class="bento__t">Ride Protection</h3>
-          <p class="bento__d">Durable engineering, dependable warranty, safer everyday mobility.</p>
-        </div>
-      </article>
-
+    <div class="fillt" data-fill>Newsroom</div>
+    <div class="head" style="margin-top:26px">
+      <div class="kicker scr"><b>10</b> Latest from Hazra</div>
+      <a class="btn btn--line mag" href="news-single.html">All news <i data-lucide="arrow-right"></i></a>
     </div>
+    <!-- SAMPLE headlines for the prototype; wire to the news feed later. -->
+    <div class="bento" id="bento"></div>
   </div>
 </section>
 
-
-<!-- ══════════ BOOK A TEST RIDE ══════════
-     Photo left, three fields right. The form is markup-only — no endpoint is
-     wired; script.js validates and shows the inline receipt. -->
-<section class="ride" id="test-ride">
+<!-- ══════════ JOURNAL (blog) ══════════ -->
+<section class="blog" id="journal">
   <div class="wrap">
-    <div class="ride__grid">
-
-      <figure class="ride__media reveal-up">
-        <img class="ride__img" src="assets/scutie_light.webp" alt="Hazra EV scooter">
-        <i class="ride__wash"></i>
-        <figcaption class="ride__offer">
-          <b>Season offer</b>
-          <span>Free first service &middot; on&#8209;road support</span>
-        </figcaption>
-      </figure>
-
-      <div class="ride__panel reveal-up">
-        <p class="eyebrow"><i class="sq"></i>BOOK A TEST RIDE</p>
-        <h2 class="sec__title ride__title">Check out the offers <span class="hl">you need.</span></h2>
-        <p class="ride__note">Fifteen minutes on the seat answers more than any spec sheet.</p>
-
-        <form class="ride__form" id="rideForm" novalidate>
-          <label class="field">
-            <span class="field__l">Full name</span>
-            <input class="field__i" type="text" name="name" autocomplete="name" placeholder="Your name" required>
-          </label>
-          <label class="field">
-            <span class="field__l">Mobile number</span>
-            <input class="field__i" type="tel" name="phone" inputmode="numeric" autocomplete="tel"
-                   pattern="[0-9]{10}" placeholder="10&#8209;digit number" required>
-          </label>
-          <label class="field">
-            <span class="field__l">City</span>
-            <input class="field__i" type="text" name="city" autocomplete="address-level2" placeholder="Where you ride" required>
-          </label>
-
-          <button class="btn btn--ink ride__submit" type="submit">
-            <span>Submit lead</span><i data-lucide="arrow-right"></i>
-          </button>
-
-          <p class="ride__consent">
-            By submitting, you agree to be contacted by Hazra EV or an authorised partner.
-          </p>
-          <p class="ride__ok" id="rideOk" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-
+    <div class="fillt" data-fill>Journal</div>
+    <div class="head" style="margin-top:26px;margin-bottom:0">
+      <div class="kicker scr"><b>11</b> Guides &amp; stories</div>
+      <div class="chips" id="chips"></div>
     </div>
+    <ul class="blist" id="blist"></ul>
+    <div style="margin-top:34px"><a class="btn btn--ink mag" href="blog.html">Read the journal <i data-lucide="arrow-right"></i></a></div>
   </div>
 </section>
 
-
-<!-- ══════════ FAQ ══════════
-     Accordion. The panel animates on grid-template-rows 0fr → 1fr, so the
-     height is the content's own — no JS measuring, no max-height guesses. -->
+<!-- ══════════ FAQ ══════════ -->
 <section class="faq" id="faq">
+  <div class="wrap faq__grid">
+    <div>
+      <div class="kicker scr"><b>12</b> Questions</div>
+      <h2 class="h2" style="margin-top:14px" data-anim="left">Asked <span class="it">often.</span></h2>
+    </div>
+    <div id="faqList"></div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="cta" id="ride">
   <div class="wrap">
-
-    <div class="faq__grid">
-
-      <div class="faq__rail">
-        <p class="eyebrow"><i class="sq"></i>FAQ</p>
-        <h2 class="sec__title reveal-up">Frequently asked <span class="hl">questions.</span></h2>
-        <p class="faq__lead reveal-up">
-          Quick answers on scooters, ownership, charging and dealership support.
-        </p>
-        <a class="link faq__all" href="#contact">View all questions<i data-lucide="arrow-up-right"></i></a>
-      </div>
-
-      <ul class="faq__list">
-        <li class="faq__item">
-          <button class="faq__q" type="button" aria-expanded="false">
-            <span>Which scooter suits daily city commuting?</span>
-            <i class="faq__ico" data-lucide="plus"></i>
-          </button>
-          <div class="faq__panel"><div class="faq__a">
-            <p>CHALO SMART PRO is the steady city pick. The right model still comes down to four things: daily distance, where you charge, rider load, and how much comfort you want on a broken road.</p>
-          </div></div>
-        </li>
-        <li class="faq__item">
-          <button class="faq__q" type="button" aria-expanded="false">
-            <span>How much do I save against a petrol scooter?</span>
-            <i class="faq__ico" data-lucide="plus"></i>
-          </button>
-          <div class="faq__panel"><div class="faq__a">
-            <p>It moves with fuel price, distance, maintenance and riding style. Most daily commuters land between &#8377;1,400 and &#8377;2,600 a month; the savings calculator gives you a monthly and an annual figure from your own numbers.</p>
-          </div></div>
-        </li>
-        <li class="faq__item">
-          <button class="faq__q" type="button" aria-expanded="false">
-            <span>Can I charge at home?</span>
-            <i class="faq__ico" data-lucide="plus"></i>
-          </button>
-          <div class="faq__panel"><div class="faq__a">
-            <p>Yes. Every model is designed for everyday charging off a normal household socket with the approved charger. A full charge takes 4&ndash;5 hours, which is an overnight, not a plan.</p>
-          </div></div>
-        </li>
-        <li class="faq__item">
-          <button class="faq__q" type="button" aria-expanded="false">
-            <span>How do I book a test ride?</span>
-            <i class="faq__ico" data-lucide="plus"></i>
-          </button>
-          <div class="faq__panel"><div class="faq__a">
-            <p>Use any Book Test Ride button on this page. The team connects you to the closest Hazra EV touchpoint, usually the same day.</p>
-          </div></div>
-        </li>
-        <li class="faq__item">
-          <button class="faq__q" type="button" aria-expanded="false">
-            <span>Can I become a dealer?</span>
-            <i class="faq__ico" data-lucide="plus"></i>
-          </button>
-          <div class="faq__panel"><div class="faq__a">
-            <p>Yes. Submit the dealer enquiry with your city, state and business details. Applications are reviewed against existing network coverage in your area.</p>
-          </div></div>
-        </li>
-        <li class="faq__item">
-          <button class="faq__q" type="button" aria-expanded="false">
-            <span>Where do I see all the models?</span>
-            <i class="faq__ico" data-lucide="plus"></i>
-          </button>
-          <div class="faq__panel"><div class="faq__a">
-            <p>The collection above compares range, charging time, warranty and price across the line, and every model page carries a brochure download.</p>
-          </div></div>
-        </li>
-        <li class="faq__item">
-          <button class="faq__q" type="button" aria-expanded="false">
-            <span>Is EMI or finance available?</span>
-            <i class="faq__ico" data-lucide="plus"></i>
-          </button>
-          <div class="faq__panel"><div class="faq__a">
-            <p>Finance partners support flexible ownership across most cities. Approval and terms follow the partner's own process &mdash; your dealer runs it with you at the counter.</p>
-          </div></div>
-        </li>
-      </ul>
-
+    <div class="cta__box" data-anim="iris">
+      <h2>Ride it to<br><span class="type" id="type">work</span></h2>
+      <form class="form" id="rideForm">
+        <input required placeholder="Your name" autocomplete="name">
+        <input required type="tel" inputmode="numeric" placeholder="Mobile number" autocomplete="tel">
+        <input required placeholder="City" autocomplete="address-level2">
+        <select required id="rideModel"><option value="">Model you'd like to try</option><option>Matic S1</option><option>Matic Pro</option><option>Matic Eco</option><option>Matic City</option><option>Matic Lite</option><option>Matic X</option></select>
+        <div class="int" role="radiogroup" aria-label="Interested in">
+          <label><input type="radio" name="int" checked><span>Test ride</span></label>
+          <label><input type="radio" name="int"><span>Price / EMI</span></label>
+          <label><input type="radio" name="int"><span>Buy</span></label>
+          <label><input type="radio" name="int"><span>Dealership</span></label>
+        </div>
+        <button class="btn btn--ink" type="submit">Book my free test ride <i data-lucide="arrow-right"></i></button>
+        <small>No spam. A dealer calls you within one working day.</small>
+      </form>
     </div>
   </div>
 </section>
 
-
-<!-- ══════════ INSIGHTS ══════════ -->
-<section class="ins" id="insights">
-  <div class="wrap">
-
-    <header class="sec__head sec__head--row">
-      <div>
-        <p class="eyebrow"><i class="sq"></i>INSIGHTS</p>
-        <h2 class="sec__title reveal-up">Insights shaping the future<br>of <span class="hl">electric mobility.</span></h2>
-      </div>
-      <a class="link" href="#blog">View blog<i data-lucide="arrow-up-right"></i></a>
-    </header>
-
-    <div class="ins__grid">
-
-      <a class="post" href="#" style="--i:0;--pos:30% 58%;--tint:var(--brand-violet)">
-        <figure class="post__media">
-          <img class="post__img" src="assets/dark_scutie.webp" alt="">
-          <i class="post__wash"></i>
-        </figure>
-        <div class="post__body">
-          <span class="post__cat">EV Trends</span>
-          <h3 class="post__t">The Future of Urban Mobility Is Electric, Local, and Connected</h3>
-          <p class="post__d">Indian cities are moving to lighter, smarter two&#8209;wheelers &mdash; and the shift is happening street by street, not in a press release.</p>
-          <span class="post__go">Read<i data-lucide="arrow-up-right"></i></span>
-        </div>
-      </a>
-
-      <a class="post" href="#" style="--i:1;--pos:66% 44%;--tint:var(--brand-blue)">
-        <figure class="post__media">
-          <img class="post__img" src="assets/scutie_light.webp" alt="">
-          <i class="post__wash"></i>
-        </figure>
-        <div class="post__body">
-          <span class="post__cat">Ownership</span>
-          <h3 class="post__t">Battery Care Guide for Everyday EV Scooter Riders</h3>
-          <p class="post__d">Six routines that add years to a pack &mdash; charge windows, storage heat, and the one habit most riders get wrong.</p>
-          <span class="post__go">Read<i data-lucide="arrow-up-right"></i></span>
-        </div>
-      </a>
-
-      <a class="post" href="#" style="--i:2;--pos:20% 70%;--tint:var(--brand-flame)">
-        <figure class="post__media">
-          <img class="post__img" src="assets/dark_scutie.webp" alt="">
-          <i class="post__wash"></i>
-        </figure>
-        <div class="post__body">
-          <span class="post__cat">Dealership</span>
-          <h3 class="post__t">Why EV Dealerships Are a High&#8209;Growth Local Business</h3>
-          <p class="post__d">Demand signals, service revenue and local trust &mdash; what actually makes a two&#8209;wheeler EV counter work.</p>
-          <span class="post__go">Read<i data-lucide="arrow-up-right"></i></span>
-        </div>
-      </a>
-
-    </div>
-  </div>
-</section>
-
-
-<!-- ══════════ FOOTER ══════════
-     Redesigned with wave effect, compact layout, and social media on right.
-     Background images: footer-lightbg.webp (light) / footer-darkbg.webp (dark) -->
+<!-- ══════════ FOOTER ══════════ -->
 <footer class="foot" id="contact">
-
-  <!-- Wave cut effect at the top -->
-  <div class="foot__wave"></div>
-
-  <!-- Background with theme support -->
-  <div class="foot__bg foot__bg--light" aria-hidden="true"></div>
-  <div class="foot__bg foot__bg--dark" aria-hidden="true"></div>
-  <i class="foot__veil"></i>
-
-  <div class="wrap foot__in">
-
-    <!-- Main content grid: Brand + Navigation left, Social media right -->
-    <div class="foot__main">
-
-      <!-- Left column: Brand and navigation -->
-      <div class="foot__content">
-
-        <!-- Brand section -->
-        <div class="foot__brand">
-          <img class="foot__logo" src="assets/hazraev.png" alt="Hazra Electrical Bike">
-          <p class="foot__tag">
-            Premium electric scooters designed for smarter, cleaner and more
-            affordable mobility.
-          </p>
-          <ul class="foot__contact">
-            <li><i data-lucide="phone"></i><a href="tel:+919829016542">+91 98290 16542</a></li>
-            <li><i data-lucide="mail"></i><a href="mailto:info@hazraev.com">info@hazraev.com</a></li>
-            <li><i data-lucide="map-pin"></i><span>Sahibabad Industrial Area, Ghaziabad, Uttar Pradesh 201010</span></li>
-          </ul>
-        </div>
-
-        <!-- Navigation columns -->
-        <nav class="foot__cols" aria-label="Footer">
-          <div class="fcol">
-            <h4>Electric Scooters</h4>
-            <a href="ev-details.html">EV Details</a>
-            <a href="#collection">Compare models</a>
-            <a href="#test-ride">Book test ride</a>
-          </div>
-          <div class="fcol">
-            <h4>Buy</h4>
-            <a href="#">Book a scooter</a>
-            <a href="#">EMI calculator</a>
-            <a href="#">Charging</a>
-            <a href="#">Download brochure</a>
-            <a href="dealer-locator.html">Locate dealers</a>
-          </div>
-          <div class="fcol">
-            <h4>Ownership</h4>
-            <a href="#">Running cost calculator</a>
-            <a href="#performance">Range confidence</a>
-            <a href="#">Accessories</a>
-            <a href="#">Battery warranty</a>
-            <a href="battery-use.html">Battery use</a>
-          </div>
-          <div class="fcol">
-            <h4>Company</h4>
-            <a href="our-story.html">Our story</a>
-            <a href="blog.html">Blog</a>
-            <a href="#news">News</a>
-            <a href="career.html">Careers</a>
-            <a href="become-a-dealer.html">Become a dealer</a>
-          </div>
-          <div class="fcol">
-            <h4>Support</h4>
-            <a href="#faq">FAQs</a>
-            <a href="#contact">Contact us</a>
-            <a href="#">Register complaint</a>
-            <a href="warranty-free.html">Warranty registration</a>
-            <a href="#">Sitemap</a>
-          </div>
-        </nav>
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a class="brand" href="#"><img src="assets/hazraev.png" alt="">Hazra Electrical Bike</a>
+        <ul class="foot__contact" style="margin-top:20px">
+          <li><i data-lucide="phone"></i><a href="tel:+919829016542">+91 98290 16542</a></li>
+          <li><i data-lucide="mail"></i><a href="mailto:info@hazraev.com">info@hazraev.com</a></li>
+          <li><i data-lucide="map-pin"></i><span>Sahibabad Industrial Area, Ghaziabad, Uttar Pradesh 201010</span></li>
+        </ul>
       </div>
-
-      <!-- Right column: Social media section -->
-      <aside class="foot__social-section">
-        <h3 class="foot__social-title">Follow us</h3>
-        <div class="foot__socials">
-          <a href="#" class="foot__social-link foot__social--instagram" aria-label="Instagram" title="Instagram">
-            <i data-lucide="instagram"></i>
-          </a>
-          <a href="#" class="foot__social-link foot__social--facebook" aria-label="Facebook" title="Facebook">
-            <i data-lucide="facebook"></i>
-          </a>
-          <a href="#" class="foot__social-link foot__social--youtube" aria-label="YouTube" title="YouTube">
-            <i data-lucide="youtube"></i>
-          </a>
-          <a href="#" class="foot__social-link foot__social--whatsapp" aria-label="WhatsApp" title="WhatsApp">
-            <i data-lucide="message-circle"></i>
-          </a>
-        </div>
-      </aside>
+      <div><h4>Scooters</h4><ul><li><a href="products.html">All models</a></li><li><a href="nja-7.html">NJA ~ 7</a></li><li><a href="ev-details.html">EV details</a></li><li><a href="#savings">Savings calculator</a></li><li><a href="#finder">Find my scooter</a></li></ul></div>
+      <div><h4>Ownership</h4><ul><li><a href="dealer-locator.html">Find a dealer</a></li><li><a href="warranty-free.html">Free warranty</a></li><li><a href="warranty-paid.html">Extended warranty</a></li><li><a href="battery-use.html">Battery care</a></li><li><a href="app-download-page.html">Get the app</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="our-story.html">Our story</a></li><li><a href="become-a-dealer.html">Become a dealer</a></li><li><a href="career.html">Careers</a></li><li><a href="blog.html">Journal</a></li><li><a href="contest.html">Reels contest</a></li></ul></div>
     </div>
-
-    <!-- Footer base: Legal and copyright -->
-    <div class="foot__base">
-      <p>&copy; 2026 Hazra Electrical Bike. Specs, finance options and availability vary by city and dealer.</p>
-      <div class="foot__legal">
-        <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a>
-      </div>
-    </div>
-
+    <div class="mark" aria-hidden="true" id="mark">HAZRA·EV</div>
+    <div class="foot__base"><span>© 2026 Hazra Electrical Bike</span><span>Follow Elegant ⚡</span></div>
   </div>
 </footer>
 
-<!-- ══════════ FLOATING ACTION DOCK ══════════
-     Fixed to the right edge, vertically centred, above every section. Icon
-     only; the label slides out to the LEFT on hover/focus so it never leaves
-     the viewport. Colours come from the glass tokens, so it follows the
-     theme toggle and the hero's --p ramp without a single hard-coded hex. -->
+<!-- ══════════ FLOATING ACTION DOCK ══════════ -->
 <aside class="dock" aria-label="Quick actions">
-  <a class="dock__i" href="#test-ride" data-dock="test-drive" aria-label="Book a test drive">
-    <i data-lucide="bike"></i>
-    <span class="dock__lb">Test Drive</span>
-  </a>
-
-  <a class="dock__i" href="dealership-enquiry.html" data-dock="dealership" aria-label="Dealership enquiry">
-    <i data-lucide="store"></i>
-    <span class="dock__lb">Dealership</span>
-  </a>
-
-  <a class="dock__i" href="tel:+919829016542" aria-label="Call Hazra Electrical Bike">
-    <i data-lucide="phone"></i>
-    <span class="dock__lb">Call Us</span>
-  </a>
-
-  <a class="dock__i" href="https://wa.me/919829016542" target="_blank" rel="noopener noreferrer"
-     aria-label="Chat on WhatsApp (opens in a new tab)">
-    <i data-lucide="message-circle"></i>
-    <span class="dock__lb">WhatsApp</span>
-  </a>
+  <a href="#ride" aria-label="Book a test drive"><i data-lucide="bike"></i><span>Test Drive</span></a>
+  <a href="dealership-enquiry.html" aria-label="Dealership enquiry"><i data-lucide="store"></i><span>Dealership</span></a>
+  <a href="tel:+919829016542" aria-label="Call Hazra Electrical Bike"><i data-lucide="phone"></i><span>Call Us</span></a>
+  <a href="https://wa.me/919829016542" target="_blank" rel="noopener noreferrer" data-wa aria-label="Chat on WhatsApp (opens in a new tab)"><i data-lucide="message-circle"></i><span>WhatsApp</span></a>
 </aside>
 
-<script src="script.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(Math.max(v,a),b);
+const root=document.documentElement;
+
+/* ───────── DATA (prototype content — confirm before launch) ───────── */
+const models=[
+ {n:'Matic S1',c:'#7b2ff7',r:4.8,rv:212,spd:55,tag:'Bestseller',img:'scutie_light',pos:'62% 70%',sw:['#7b2ff7','#12a5e0','#f0532b'],v:{gr:['₹61,062',110],li:['₹72,679',120]}},
+ {n:'Matic Pro',c:'#3a1a6b',r:4.9,rv:388,spd:65,tag:'Top range',img:'dark_scutie',pos:'62% 70%',sw:['#3a1a6b','#f7941d','#a41fbf'],v:{gr:null,li:['₹79,400',200]}},
+ {n:'Matic Eco',c:'#f0532b',r:4.7,rv:156,spd:50,tag:'Value',img:'scutie_light',pos:'85% 60%',sw:['#f0532b','#efeaf8','#12a5e0'],v:{gr:['₹54,900',100],li:['₹66,300',110]}},
+ {n:'Matic City',c:'#a41fbf',r:4.6,rv:94,spd:45,tag:'Commuter',img:'dark_scutie',pos:'85% 60%',sw:['#a41fbf','#3a1a6b','#7b2ff7'],v:{gr:['₹49,750',90],li:['₹58,900',95]}},
+ {n:'Matic Lite',c:'#f7941d',r:4.5,rv:61,spd:25,tag:'No licence',img:'scutie_light',pos:'45% 80%',sw:['#f7941d','#efeaf8','#f0532b'],v:{gr:['₹42,400',80],li:['₹51,100',85]}},
+ {n:'Matic X',c:'#12a5e0',r:5.0,rv:28,spd:70,tag:'Flagship',img:'storm',pos:'50% 50%',sw:['#efeaf8','#3a1a6b','#12a5e0'],v:{gr:null,li:['₹1,04,900',180]}}];
+const CHG={gr:'6–8h',li:'4–5h'};
+
+const highlights=[
+ {t:'100% electric',d:'No petrol, no oil changes, no exhaust. Just a motor that is silent at the lights and strong off them.',big:'0',u:'LITRES / YR',bg:'#15110e',fg:'#f3efe7',img:'dark_scutie',pos:'60% 60%'},
+ {t:'Long range',d:'Up to 200 km on Matic Pro — measured on real city roads, with the headlamp on and a pillion aboard.',big:'200',u:'KM',bg:'#f0532b',fg:'#fff',img:'scutie_light',pos:'70% 70%'},
+ {t:'Low running cost',d:'About 24 paise a kilometre on a home tariff. Your monthly fuel bill turns into a rounding error.',big:'₹0.24',u:'/ KM',bg:'#7b2ff7',fg:'#fff',img:'scutie_light',pos:'35% 70%'},
+ {t:'Fast charging',d:'Li‑ion packs fill in 4–5 hours from an ordinary wall socket. Plug in at dinner, ride at breakfast.',big:'4–5',u:'HOURS',bg:'#e9e3d7',fg:'#15110e',img:'dark_scutie',pos:'85% 70%'},
+ {t:'Dealer support',d:'400+ dealers with trained technicians, diagnostics and genuine parts on the shelf.',big:'400+',u:'DEALERS',bg:'#12a5e0',fg:'#fff',img:'storm',pos:'50% 50%'}];
+
+const reviews=[
+ ['Rohit S.','Ghaziabad','Matic Pro',5,'Three months, 3,800 km. Office and back on one charge with range to spare. Service at the dealer was quick too.','2 weeks ago'],
+ ['Priya M.','Lucknow','Matic S1',5,'So quiet I hear birds on my morning ride. My petrol bill went from ₹2,500 to basically nothing.','1 month ago'],
+ ['Arjun K.','Jaipur','Matic Eco',4,'Good value. Graphene battery is heavy but has been totally reliable through a 45° summer.','3 weeks ago'],
+ ['Sneha D.','Kolkata','Matic City',5,'Test ride was booked in 10 minutes and the dealer explained everything about charging. Very happy.','5 days ago'],
+ ['Imran A.','Delhi','Matic X',5,'Fit and finish feel premium. Projector headlamp is brilliant on unlit roads.','1 week ago'],
+ ['Kavita R.','Patna','Matic Lite',4,'Perfect for my daughter for college. No licence needed and easy to handle.','2 months ago'],
+ ['Vikram P.','Indore','Matic Pro',5,'Hydraulic suspension handles our potholes better than my old petrol scooter.','1 month ago'],
+ ['Ananya B.','Bhopal','Matic S1',5,'Got the violet colour. Everyone asks about it at the parking!','4 days ago']];
+
+const news=[
+ {d:'Nov 2026',k:'Launch',t:'NJA ~ 7 arrives with a 72V platform',p:'Our quickest scooter yet, with a new controller and projector lighting.',img:'storm',pos:'50% 50%',tint:'#7b2ff7',href:'nja-7.html'},
+ {d:'Oct 2026',k:'Network',t:'400 dealerships and counting',p:'New showrooms across Bihar, Odisha and Madhya Pradesh this quarter.',img:'scutie_light',pos:'75% 60%',tint:'#f0532b',href:'news-single.html'},
+ {d:'Sep 2026',k:'Battery',t:'A second life for old packs',p:'Trade in a used battery and get credit toward a new Li‑ion pack.',img:'dark_scutie',pos:'30% 70%',tint:'#12a5e0',href:'news-single.html'},
+ {d:'Aug 2026',k:'Community',t:'Reels contest winners announced',p:'Fifty riders, fifty cities — the best rides of the monsoon.',img:'scutie_light',pos:'20% 30%',tint:'#a41fbf',href:'contest.html'}];
+
+const posts=[
+ {c:'Battery',t:'How to make your EV battery last five years or more',d:'Nov 18, 2026',r:6,img:'dark_scutie'},
+ {c:'Ownership',t:'Graphene vs lithium‑ion: which pack is right for your commute?',d:'Nov 04, 2026',r:8,img:'scutie_light'},
+ {c:'Battery',t:'Charging at home: wiring, safety and what it really costs',d:'Oct 22, 2026',r:5,img:'storm'},
+ {c:'Ownership',t:'Licence‑free scooters: what the rules actually say',d:'Oct 09, 2026',r:4,img:'scutie_light'},
+ {c:'Stories',t:'1,000 km in a week: a Kolkata delivery rider\'s log',d:'Sep 28, 2026',r:7,img:'dark_scutie'},
+ {c:'EV Future',t:'Why India\'s two‑wheelers will go electric first',d:'Sep 12, 2026',r:9,img:'storm'},
+ {c:'Stories',t:'Five monsoon riding tips from our service team',d:'Aug 30, 2026',r:5,img:'scutie_light'}];
+
+const faqs=[
+ ['Which scooter suits daily city commuting?','Matic S1 and Matic Pro are the steady city picks. The right one comes down to daily distance, where you charge, rider load and how much comfort you want on broken roads.'],
+ ['Can I charge at home?','Yes. Every Hazra charges from a normal 5A/15A wall socket. Li-ion packs take 4–5 hours, lead-graphene 6–8 hours.'],
+ ['Do I need a licence or registration?','Low-speed models like Matic Lite (25 km/h) need no licence or registration. Higher-speed models need both — your dealer handles the RTO paperwork.'],
+ ['What does the warranty cover?','Motor, controller and battery are covered under the free warranty, with paid extensions up to five years. Register in the app or online after delivery.'],
+ ['Is finance available?','Yes. Most dealers offer EMI through partner banks and NBFCs, with low down-payment options.'],
+ ['How do I become a dealer?','Fill in the dealership enquiry. Our team calls within a week to talk through investment, space and territory.']];
+
+/* hotspot x/y are % of the photo as cropped at object-position 60% 70% */
+const spots=[
+ {x:60,y:24,k:'Lighting',t:'Projector LED headlamp',d:'A sharp, wide beam with a clean cut-off, so you see the pothole before you feel it.',v:'LED',u:'ALL-ROUND'},
+ {x:57,y:78,k:'Braking',t:'Front disc brake',d:'Confident, progressive stopping in the wet — paired with a combi-brake on the rear.',v:'220',u:'MM DISC'},
+ {x:82,y:32,k:'Comfort',t:'Long, cushioned seat',d:'Room for two adults and a helmet-sized boot underneath.',v:'24',u:'L BOOT'},
+ {x:87,y:74,k:'Drive',t:'Rear hub motor',d:'Direct drive with no chain to oil and almost nothing to wear out.',v:'85',u:'% EFFICIENT'}];
+
+/* ───────── SMOOTH SCROLL ───────── */
+let lenis=null;
+function startLenis(){
+  if(lenis||reduce||typeof Lenis==='undefined')return;
+  lenis=new Lenis({lerp:.1,smoothWheel:true});
+  (function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(performance.now());
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.getAttribute('href').length<2)return;
+  const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();
+  lenis?lenis.scrollTo(t,{offset:-10}):t.scrollIntoView({behavior:'smooth'});$('#links').classList.remove('open')});
+
+/* ───────── INTRO ───────── */
+const intro=$('#intro');
+function ready(){root.classList.remove('intro-on');root.classList.add('ready');if(intro)intro.remove();startLenis()}
+(function(){
+  let seen=false;try{seen=sessionStorage.getItem('hz-intro')}catch(e){}
+  if(reduce||seen||!intro){ready();return}
+  try{sessionStorage.setItem('hz-intro','1')}catch(e){}
+  $('#introWord').innerHTML=[...'HAZRA'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
+  const sc=['#7b2ff7','#f0532b','#f7941d','#12a5e0','#a41fbf'];
+  $('#streaks').innerHTML=Array.from({length:18},(_,i)=>`<i style="top:${(i*53)%100}%;width:${15+(i*37)%35}vw;--c:${sc[i%5]};--t:${.9+(i%5)*.3}s;--dl:${-(i*.23)}s"></i>`).join('');
+  const bar=$('#introBar'),pct=$('#introPct'),T=2300,t0=performance.now();let done=false;
+  function finish(){if(done)return;done=true;intro.classList.add('full');pct.textContent='100';bar.style.strokeDashoffset=0;
+    setTimeout(()=>{intro.classList.add('out');root.classList.add('ready')},350);setTimeout(ready,1500)}
+  (function tick(now){if(done)return;const p=clamp((now-t0)/T),e=1-Math.pow(1-p,3);
+    pct.textContent=String(Math.round(e*100)).padStart(3,'0');bar.style.strokeDashoffset=440*(1-e);
+    p<1?requestAnimationFrame(tick):finish()})(t0);
+  intro.addEventListener('click',finish);
+})();
+
+/* ───────── theme + menu ───────── */
+$('#theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}};
+$('#burger').onclick=e=>{const o=$('#links').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
+
+/* ───────── text splitting ───────── */
+let ci=0;$$('[data-split]').forEach(el=>{el.innerHTML=[...el.textContent].map(c=>`<span class="ch" style="--i:${ci++}">${c===' '?'&nbsp;':c}</span>`).join('')});
+$('#band').innerHTML+=$('#band').innerHTML;
+$('#mark').innerHTML=[...$('#mark').textContent].map(c=>`<span>${c}</span>`).join('');
+$$('[data-odo]').forEach(el=>{const sub=el.querySelector('sub');
+  el.innerHTML=el.dataset.odo.split('').map((d,i)=>`<span class="odo__col" data-v="${d}" style="--d:${i*.12}s">${Array.from({length:10},(_,n)=>`<span>${n}</span>`).join('')}</span>`).join('');el.appendChild(sub)});
+const mani=$('#mani');
+mani.innerHTML=mani.textContent.split(/\s+/).map(w=>{const em=w.startsWith('*');return `<span class="w${em?' em':''}">${w.replace(/\*/g,'')}</span>`}).join(' ');
+const words=$$('#mani .w');
+
+/* scramble-decode the kicker text when it enters */
+const GLYPH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&';
+function scramble(el){const node=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!node||reduce)return;
+  const final=node.textContent;let f=0;const total=final.length+10;
+  (function step(){node.textContent=final.split('').map((c,i)=>c===' '?' ':i<f-10?c:(i<f?GLYPH[Math.random()*GLYPH.length|0]:c)).join('');
+    if(++f<=total)setTimeout(step,28);else node.textContent=final})()}
+
+/* ───────── COLLECTION ───────── */
+let chem='gr';
+const variant=m=>{const only=!m.v[chem];return {v:m.v[chem]||m.v.li,only,chg:CHG[only?'li':chem]}};
+$('#collTrack').innerHTML=models.map(m=>{const {v,only,chg}=variant(m);return `
+ <article class="pcard" style="--c:${m.c}" data-cursor="View">
+  <div class="pcard__media"><img src="assets/${m.img}.webp" alt="${m.n}" loading="lazy" style="object-position:${m.pos}">
+    <div class="cut cut--tl"><span class="tag">${m.tag}</span></div>
+    <div class="cut cut--tr" style="--r:18px"><span class="rate"><i data-lucide="star"></i>${m.r.toFixed(1)} · ${m.rv}</span></div></div>
+  <h3>${m.n}</h3>
+  <div class="pcard__specs"><div data-rng>${v[1]}<small>km range</small></div><div>${m.spd}<small>km/h top</small></div><div data-chg>${chg}<small>charge</small></div></div>
+  <div class="pcard__row"><div class="pcard__price" data-price>${v[0]}<small>${only?'Li‑ion only · ':''}ex-showroom</small></div>
+   <div class="sw">${m.sw.map((s,k)=>`<button class="${k?'':'on'}" style="--c:${s}" aria-label="Colour ${k+1}"></button>`).join('')}</div></div>
+  <div class="pcard__foot"><a class="btn btn--ink" style="padding:14px 20px" href="#ride">Test ride</a></div>
+  <div class="cut cut--br" style="--r:20px"><a class="rbtn" href="products.html" aria-label="Explore ${m.n}"><i data-lucide="arrow-up-right"></i></a></div>
+ </article>`}).join('');
+$('#collTrack').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b)return;
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  b.closest('.pcard').style.setProperty('--c',b.style.getPropertyValue('--c'))});
+function segMove(){const on=$('#chem .on'),ind=$('#chem i');ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`}
+$('#chem').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;
+  $$('#chem button').forEach(x=>x.classList.toggle('on',x===b));chem=b.dataset.chem;segMove();
+  $$('.pcard').forEach((card,i)=>{const {v,only,chg}=variant(models[i]),pr=card.querySelector('[data-price]');
+    pr.classList.add('swap');setTimeout(()=>{pr.innerHTML=`${v[0]}<small>${only?'Li‑ion only · ':''}ex-showroom</small>`;
+      card.querySelector('[data-rng]').firstChild.textContent=v[1];card.querySelector('[data-chg]').firstChild.textContent=chg;pr.classList.remove('swap')},250+i*40)})});
+
+/* ───────── HIGHLIGHTS stack ───────── */
+$('#stack').innerHTML=highlights.map((h,i)=>`
+ <article class="scard" style="--i:${i};--sbg:${h.bg};--sfg:${h.fg}">
+  <div class="scard__txt"><div><h3>${h.t}</h3><p style="margin-top:16px">${h.d}</p></div>
+   <div class="scard__big">${h.big}<small>${h.u}</small></div></div>
+  <div class="scard__img"><img src="assets/${h.img}.webp" alt="" loading="lazy" style="object-position:${h.pos}">
+   <div class="cut cut--tl"><span class="scard__no">0${i+1}</span></div></div>
+ </article>`).join('');
+const scards=$$('.scard');
+
+/* ───────── FINDER ───────── */
+const quiz=[
+ {q:'How far do you ride on a typical day?',o:[['map-pin','Under 20 km','Errands, college, the market'],['route','20–50 km','Office and back'],['milestone','50 km +','Deliveries, long commutes']]},
+ {q:'Who will ride it most?',o:[['user','Just me','Light load, quick trips'],['users','Me and a pillion','Two adults, most days'],['graduation-cap','A student','New rider, under 18']]},
+ {q:'What matters most?',o:[['wallet','Lowest price','Keep the upfront cost down'],['battery-full','Most range','Charge as rarely as possible'],['sparkles','Premium feel','Finish, lights, ride quality']]}];
+let ans=[],qi=0;
+function pick(){const [km,who,pri]=ans;
+  if(who===2)return 4; if(km===2||pri===1)return 1; if(pri===2)return 5; if(pri===0)return km===0?3:2; return 0}
+function renderQuiz(){
+  $$('#fsteps i').forEach((s,i)=>s.classList.toggle('on',i<=qi));
+  let html=quiz.map((q,i)=>`<div class="q ${i<qi?'past':i>qi?'next':''}"><h3>${q.q}</h3>
+    ${q.o.map((o,k)=>`<button class="opt" data-q="${i}" data-k="${k}"><span><i data-lucide="${o[0]}"></i></span><div>${o[1]}<small>${o[2]}</small></div></button>`).join('')}
+    ${i?'<button class="back" data-back><i data-lucide="arrow-left"></i>Back</button>':''}</div>`).join('');
+  if(qi===3){const m=models[pick()],v=m.v.li;html+=`<div class="q"><div class="res">
+     <img src="assets/${m.img}.webp" alt="${m.n}" style="object-position:${m.pos}">
+     <div><div class="kicker"><b>●</b> Your match</div><h4 style="margin:12px 0">${m.n}</h4>
+     <p style="color:var(--ink-2)">${v[1]} km range · ${m.spd} km/h · from ${(m.v.gr||v)[0]}</p>
+     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px"><a class="btn btn--flame" href="#ride" data-model="${m.n}">Test ride it <i data-lucide="arrow-right"></i></a>
+     <button class="back" style="margin:0" data-restart><i data-lucide="rotate-ccw"></i>Start over</button></div></div></div></div>`}
+  $('#fstage').innerHTML=html;lucide.createIcons();
+}
+$('#fstage').addEventListener('click',e=>{const o=e.target.closest('.opt');
+  if(o){ans[+o.dataset.q]=+o.dataset.k;qi=+o.dataset.q+1;renderQuiz();return}
+  if(e.target.closest('[data-back]')){qi=Math.max(qi-1,0);renderQuiz();return}
+  if(e.target.closest('[data-restart]')){ans=[];qi=0;renderQuiz();return}
+  const m=e.target.closest('[data-model]');if(m)$('#rideModel').value=m.dataset.model});
+renderQuiz();
+
+/* ───────── UP CLOSE ───────── */
+let si=0,sTimer;
+$('#cimg').insertAdjacentHTML('beforeend',spots.map((s,i)=>`<button class="hot" style="left:${s.x}%;top:${s.y}%" data-i="${i}" aria-label="${s.t}">0${i+1}</button>`).join(''));
+$('#cnav').innerHTML=spots.map((_,i)=>`<button data-i="${i}" aria-label="Detail ${i+1}"></button>`).join('');
+function showSpot(i){si=i;const s=spots[i],b=$('#cbody');b.classList.add('swap');
+  $$('.hot').forEach((h,k)=>h.classList.toggle('on',k===i));
+  $$('#cnav button').forEach((h,k)=>{h.classList.remove('on');void h.offsetWidth;h.classList.toggle('on',k===i)});
+  setTimeout(()=>{b.innerHTML=`<div class="kicker"><b>0${i+1}</b> ${s.k}</div><h3>${s.t}</h3><p>${s.d}</p><div class="close__val">${s.v}<small>${s.u}</small></div>`;b.classList.remove('swap')},300);
+  clearTimeout(sTimer);if(!reduce)sTimer=setTimeout(()=>showSpot((si+1)%spots.length),5000)}
+$('#upclose').addEventListener('click',e=>{const h=e.target.closest('[data-i]');if(h)showSpot(+h.dataset.i)});
+showSpot(0);
+
+/* ───────── REVIEWS ───────── */
+const avc=['#7b2ff7','#f0532b','#12a5e0','#a41fbf','#f7941d','#3a1a6b'];
+const rc=r=>`<article class="rcard"><div class="rcard__top"><span class="av" style="--c:${avc[r[0].length%6]}">${r[0][0]}</span><div><b>${r[0]}</b><small>${r[1]} · Local Guide</small></div><span class="stars">${'★'.repeat(r[3])}${'☆'.repeat(5-r[3])}</span></div><p>“${r[4]}”</p><div class="rcard__meta"><span>Rode: ${r[2]}</span><span>${r[5]}</span></div></article>`;
+const row=a=>a.map(rc).join('');
+$('#rmarq').innerHTML=`<div class="rrow">${row(reviews.slice(0,4)).repeat(2)}</div><div class="rrow rrow--rev">${row(reviews.slice(4)).repeat(2)}</div>`;
+
+/* ───────── NEWS ───────── */
+$('#bento').innerHTML=news.map((n,i)=>`
+ <a class="ncard" href="${n.href}" style="--pos:${n.pos};--tint:${n.tint};--d:${i*.08}s" data-anim="${['rise','clip','up','up'][i]}" data-cursor="Read">
+  <div class="ncard__img"><img src="assets/${n.img}.webp" alt="" loading="lazy" data-par></div>
+  <div class="cut cut--tl"><span class="tag">${n.k}</span></div>
+  <div class="date">${n.d}</div><h3>${n.t}</h3><p>${n.p}</p>
+  <div class="cut cut--br"><span class="rbtn"><i data-lucide="arrow-up-right"></i></span></div>
+ </a>`).join('');
+
+/* ───────── JOURNAL ───────── */
+const cats=['All',...new Set(posts.map(p=>p.c))];
+$('#chips').innerHTML=cats.map((c,i)=>`<button class="chip ${i?'':'on'}" data-c="${c}">${c}</button>`).join('');
+$('#blist').innerHTML=posts.map(p=>`<li class="brow" data-c="${p.c}" data-img="assets/${p.img}.webp">
+  <img class="thumb" src="assets/${p.img}.webp" alt="" loading="lazy">
+  <time>${p.d}</time><span class="cat">${p.c}</span><a href="blog-single.html"><h3>${p.t}</h3></a><span class="rt">${p.r} min read</span>
+  <a class="arr" href="blog-single.html" aria-label="Read: ${p.t}"><i data-lucide="arrow-up-right"></i></a></li>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  $$('.chip').forEach(x=>x.classList.toggle('on',x===b));
+  let k=0;$$('.brow').forEach(r=>{const show=b.dataset.c==='All'||r.dataset.c===b.dataset.c;r.classList.toggle('hide',!show);
+    if(show){r.classList.add('enter');setTimeout(()=>r.classList.remove('enter'),30+k++*70)}})});
+const bf=$('#bfloat'),bfi=$('#bfloatImg');
+$('#blist').addEventListener('mouseover',e=>{const r=e.target.closest('.brow');if(!r)return;if(!bfi.src.endsWith(r.dataset.img))bfi.src=r.dataset.img;bf.classList.add('on')});
+$('#blist').addEventListener('mouseleave',()=>bf.classList.remove('on'));
+
+/* ───────── FAQ ───────── */
+$('#faqList').innerHTML=faqs.map(([q,a],i)=>`<div class="faq__item" data-anim="up" style="--d:${i*.06}s"><button class="faq__q" aria-expanded="${i===0}"><span>${q}</span><i></i></button><div class="faq__a"><div><p>${a}</p></div></div></div>`).join('');
+$('#faqList').addEventListener('click',e=>{const b=e.target.closest('.faq__q');if(!b)return;
+  const open=b.getAttribute('aria-expanded')==='true';$$('.faq__q').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',String(!open))});
+
+$('#rideForm').addEventListener('submit',e=>{e.preventDefault();e.target.querySelector('button').innerHTML='Request sent ✓'});
+
+lucide.createIcons();
+segMove();
+document.fonts&&document.fonts.ready.then(()=>{segMove();sizeColl();onScroll()});
+
+$$('.flip').forEach(f=>{const t=()=>f.classList.toggle('turn');f.onclick=t;f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+
+/* ───────── REVEAL observer ─────────
+   clip / iris / rise targets start with zero visible area, so the
+   observer would never see them — watch their parent instead. */
+const proxy=new Map();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;(proxy.get(e.target)||[e.target]).forEach(t=>{t.classList.add('in');
+  if(t.matches('.stat'))t.querySelectorAll('.odo__col').forEach(c=>c.style.transform=`translateY(-${c.dataset.v}em)`);
+  if(t.matches('.scr'))scramble(t)});
+  io.unobserve(e.target)}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+$$('[data-anim],.stat,.scr,.scard').forEach(el=>{if(/clip|iris|rise/.test(el.dataset.anim||'')){const p=el.parentElement;proxy.set(p,[...(proxy.get(p)||[]),el]);io.observe(p)}else io.observe(el)});
+
+/* ───────── typewriter ───────── */
+(function(){const w=['work','college','the market','the hills','anywhere'];let i=0,c=0,del=false;const el=$('#type');
+  if(reduce)return;(function tick(){const word=w[i];el.textContent=word.slice(0,c);
+    if(!del&&c<word.length)c++;else if(del&&c>0)c--;else{del=!del;if(!del)i=(i+1)%w.length;return setTimeout(tick,del?1400:300)}
+    setTimeout(tick,del?50:110)})()})();
+
+/* ───────── calculator ───────── */
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function calc(){const km=+$('#km').value,pet=+$('#pet').value,unit=+$('#unit').value,yrs=+$('#yrs').value;
+  $$('.range').forEach(r=>r.style.setProperty('--fill',(r.value-r.min)/(r.max-r.min)*100+'%'));
+  $('#oKm').textContent=km+' km';$('#oPet').textContent=`₹${pet} / L`;$('#oUnit').textContent=`₹${unit} / unit`;
+  const yt=yrs+(yrs>1?' years':' year');$('#oYr').textContent=yt;$('#yrTxt').textContent=yt;
+  const mkm=km*30,pM=mkm/45*pet,eM=mkm*.03*unit,save=pM-eM,co2=km*365/45*2.31;
+  $('#tP').textContent=fmt(pM);$('#tE').textContent=fmt(eM);$('#bE').style.setProperty('--w',Math.max(eM/pM*100,2)+'%');
+  $('#sYears').textContent=fmt(save*12*yrs);$('#sMonth').textContent=fmt(save);$('#sKm').textContent='₹'+(eM/mkm).toFixed(2);
+  $('#sCo2').textContent=Math.round(co2).toLocaleString('en-IN')+' kg';$('#sTree').textContent=Math.round(co2/21)}
+$$('.range').forEach(r=>r.oninput=calc);calc();
+
+/* ───────── CURSOR + MAGNETIC + TILT (fine pointers only) ───────── */
+if(fine&&!reduce){
+  const cur=$('#cur'),ring=$('#curRing');let mx=-100,my=-100,rx=mx,ry=my,tx=0,ty=0;
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.transform=`translate(${mx-4}px,${my-4}px)`});
+  document.addEventListener('mouseover',e=>{const c=e.target.closest('[data-cursor]'),a=e.target.closest('a,button');
+    ring.classList.toggle('big',!!c);ring.textContent=c?c.dataset.cursor:'';ring.classList.toggle('hov',!c&&!!a)});
+  $$('.mag').forEach(m=>{m.addEventListener('mousemove',e=>{const r=m.getBoundingClientRect();
+    m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+    m.addEventListener('mouseleave',()=>m.style.transform='')});
+  $$('.qtile').forEach(t=>{t.addEventListener('mousemove',e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    t.style.setProperty('--mx',x*100+'%');t.style.setProperty('--my',y*100+'%');
+    t.style.transform=`perspective(700px) rotateY(${(x-.5)*14}deg) rotateX(${(.5-y)*14}deg) translateY(-4px)`});
+    t.addEventListener('mouseleave',()=>t.style.transform='')});
+  (function loop(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    tx+=(mx-tx)*.12;ty+=(my-ty)*.12;bf.style.transform=`translate(${tx+24}px,${ty-105}px) rotate(${(mx-tx)*.05}deg)`;
+    requestAnimationFrame(loop)})();
+}
+
+/* ───────── SCROLL-DRIVEN ───────── */
+const coll=$('#collection'),track=$('#collTrack'),jpath=$('#jpath'),jour=$('#jour'),nav=$('#nav');
+jpath.style.setProperty('--len',jpath.getTotalLength());
+const fills=$$('[data-fill]'),pars=$$('[data-par]');
+let lastY=scrollY,mobile,skew=0,velY=scrollY;
+function sizeColl(){mobile=innerWidth<=800;coll.style.height=mobile?'auto':(track.scrollWidth-innerWidth+innerHeight)+'px'}
+function onScroll(){const y=scrollY,vh=innerHeight,docH=root.scrollHeight-vh;
+  $('#sbar').style.setProperty('--sp',y/docH);
+  nav.classList.toggle('solid',y>40);nav.classList.toggle('hide',y>lastY&&y>400);lastY=y;
+  if(reduce)return;
+  if(y<vh&&root.classList.contains('ready')){const img=$('#heroImg>img.'+(root.dataset.theme==='dark'?'dark':'light'));img.style.transform=`scale(${1+y/vh*.15}) translateY(${y*.06}px)`}
+  const mr=mani.getBoundingClientRect(),mp=clamp((vh*.85-mr.top)/(mr.height+vh*.3));
+  const on=Math.floor(mp*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<on));
+  if(!mobile){const r=coll.getBoundingClientRect(),max=track.scrollWidth-innerWidth,p=clamp(-r.top/(coll.offsetHeight-vh));
+    track.style.transform=`translateX(${-p*max}px)`;$('#collProg').style.setProperty('--p',p);
+    $('#collCount').textContent=`0${Math.min(Math.round(p*(models.length-1))+1,6)} / 06`}
+  scards.forEach((c,i)=>{const n=scards[i+1];if(!n)return;const p=clamp(1-(n.getBoundingClientRect().top-96-(i+1)*22)/vh);
+    c.style.transform=`scale(${1-p*.07})`;c.style.filter=`brightness(${1-p*.35})`});
+  const jr=jour.getBoundingClientRect();jpath.style.setProperty('--p',clamp((vh*.8-jr.top)/jr.height));
+  fills.forEach(f=>{const r=f.getBoundingClientRect();f.style.setProperty('--f',clamp((vh-r.top)/(vh*.7))*100+'%')});
+  pars.forEach(p=>{const r=p.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
+    p.style.transform=`translateY(${((r.top+r.height/2)/vh-.5)*-50}px)`});
+}
+if(!reduce)(function velLoop(){const v=scrollY-velY;velY=scrollY;skew+=(clamp(v*.25,-10,10)-skew)*.12;
+  $('#bandSkew').style.setProperty('--skew',skew.toFixed(2)+'deg');requestAnimationFrame(velLoop)})();
+if(reduce)words.forEach(w=>w.classList.add('on'));
+addEventListener('resize',()=>{sizeColl();segMove();onScroll()});addEventListener('scroll',onScroll,{passive:true});
+addEventListener('load',()=>{sizeColl();onScroll()});sizeColl();onScroll();
+</script>
 </body>
 </html>
