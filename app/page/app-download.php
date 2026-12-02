@@ -54,32 +54,42 @@ $iconUrl = base_url('assets/hazraev.png');
     theme: {
       extend: {
         fontFamily: {
-          sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
-          serif: ['"Playfair Display"', 'serif'],
+          sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+          display: ['"Anton"', 'Impact', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
         },
         colors: {
+          // v3 palette: the page's old green scales now resolve to the
+          // site's ink (forest) and flame (emerald / mint) so it matches
+          // every other page without touching the markup.
           forest: {
-            50: '#f0fdf4',
-            100: '#dcfce7',
-            200: '#bbf7d0',
-            600: '#16a34a',
-            700: '#15803d',
-            800: '#166534',
-            900: '#14532d',
-            950: '#07241c',
-            banner: '#0e382b',
-            heroDark: '#08251e',
+            50: '#fbf9f4',
+            100: '#f3efe7',
+            200: '#e9e3d7',
+            600: '#f0532b',
+            700: '#c8361a',
+            800: '#2a2420',
+            900: '#1d1915',
+            950: '#120f0d',
+            banner: '#1d1915',
+            heroDark: '#15110e',
+          },
+          emerald: {
+            50: '#fff3ee', 100: '#ffe4d9', 200: '#ffc7b2', 300: '#ffa284',
+            400: '#f7941d', 500: '#f0532b', 600: '#e04520', 700: '#c8361a',
+            800: '#8f2611', 900: '#5c1a0d', 950: '#2e0d06',
           },
           mint: {
-            400: '#34d399',
-            500: '#10b981',
-            600: '#059669',
+            400: '#f7941d',
+            500: '#f0532b',
+            600: '#c8361a',
           },
-          sand: '#F7F9F6',
+          sand: '#f3efe7',
         },
         boxShadow: {
-          'phone': '0 25px 60px -15px rgba(10, 40, 30, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08)',
-          'phone-hover': '0 35px 70px -15px rgba(10, 40, 30, 0.38), 0 0 0 1px rgba(16, 185, 129, 0.3)',
+          'phone': '0 25px 60px -15px rgba(21, 17, 14, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08)',
+          'phone-hover': '0 35px 70px -15px rgba(21, 17, 14, 0.38), 0 0 0 1px rgba(240, 83, 43, 0.35)',
           'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.1)',
           'soft': '0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 5px 15px -5px rgba(0, 0, 0, 0.02)',
         },
