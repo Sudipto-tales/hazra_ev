@@ -313,7 +313,7 @@
 (() => {
   'use strict';
 
-  if (!document.querySelector('.dock')) {
+  if (!document.querySelector('.dock, .hz-dock')) {
     const dock = document.createElement('aside');
     dock.className = 'dock';
     dock.id = 'floatingDock';

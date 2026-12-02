@@ -5,6 +5,14 @@ $canonicalUrl = $canonicalUrl ?? null;
 $ogImage = $ogImage ?? base_url('assets/hazraev.png');
 $ogType = $ogType ?? 'website';
 $jsonLd = $jsonLd ?? null;
+// v3 design: the home page ships only the v3 stylesheets; every other
+// public page keeps its legacy CSS and gets the v3 retheme layer on top.
+$v3Home = $v3Home ?? false;
+$v3Css = $v3Css ?? [];
+$v3Ver = static function (string $rel): string {
+    $f = defined('__BASEDIR__') ? __BASEDIR__ . '/' . $rel : '';
+    return ($f && file_exists($f)) ? (string) filemtime($f) : (string) time();
+};
 $googleSiteVerification = 'Q4FWGLTexIVX2B-2jie8q39ECbwaq2fqtEXgayv8XW8';
 try {
     $vRow = db_fetch_one("SELECT setting_value FROM website_settings WHERE setting_key = 'google_site_verification'");
@@ -41,13 +49,14 @@ try {
 <?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <!-- Theme Initialization (Anti-Flash) -->
 <script>
 (function(){try{var t=localStorage.getItem('theme')||localStorage.getItem('vm-theme');
 if(!t)t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
 document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
+<?php if (!$v3Home): ?>
 <?php $cssVer = defined('__BASEDIR__') && file_exists(__BASEDIR__ . '/assets/css/style.css') ? filemtime(__BASEDIR__ . '/assets/css/style.css') : time(); ?>
 <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>?v=<?= $cssVer ?>">
 <link rel="stylesheet" href="<?= e(base_url('assets/css/styles/tokens.css')) ?>">
@@ -60,6 +69,16 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
         <link rel="stylesheet" href="<?= e((str_starts_with($css, 'http://') || str_starts_with($css, 'https://') || str_starts_with($css, '//')) ? $css : base_url($css)) ?>">
     <?php endforeach; ?>
 <?php endif; ?>
+<?php endif; ?>
+<link rel="stylesheet" href="<?= e(base_url('assets/css/v3/site.css')) ?>?v=<?= $v3Ver('assets/css/v3/site.css') ?>">
+<?php if (!$v3Home): ?>
+<link rel="stylesheet" href="<?= e(base_url('assets/css/v3/pages.css')) ?>?v=<?= $v3Ver('assets/css/v3/pages.css') ?>">
+<?php endif; ?>
+<?php foreach ($v3Css as $css): ?>
+<link rel="stylesheet" href="<?= e(base_url($css)) ?>?v=<?= $v3Ver($css) ?>">
+<?php endforeach; ?>
 <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body>
+<body class="<?= $v3Home ? 'hz-home' : 'hz-legacy' ?>">
+<div class="hz-sbar" id="hzSbar" aria-hidden="true"></div>
+<div class="hz-cur" id="hzCur" aria-hidden="true"></div><div class="hz-ring" id="hzRing" aria-hidden="true"></div>
