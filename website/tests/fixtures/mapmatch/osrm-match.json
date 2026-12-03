@@ -1,0 +1,200 @@
+{
+ "code": "Ok",
+ "matchings": [
+  {
+   "confidence": 0.861501696,
+   "legs": [
+    {
+     "steps": [],
+     "weight": 36.1,
+     "summary": "",
+     "duration": 36.1,
+     "distance": 220.8
+    },
+    {
+     "steps": [],
+     "weight": 12,
+     "summary": "",
+     "duration": 12,
+     "distance": 152.8
+    },
+    {
+     "steps": [],
+     "weight": 12.2,
+     "summary": "",
+     "duration": 12.2,
+     "distance": 166
+    },
+    {
+     "steps": [],
+     "weight": 9,
+     "summary": "",
+     "duration": 9,
+     "distance": 143.9
+    },
+    {
+     "steps": [],
+     "weight": 7,
+     "summary": "",
+     "duration": 7,
+     "distance": 170.3
+    },
+    {
+     "steps": [],
+     "weight": 6.1,
+     "summary": "",
+     "duration": 6.1,
+     "distance": 146.6
+    },
+    {
+     "steps": [],
+     "weight": 9.5,
+     "summary": "",
+     "duration": 9.5,
+     "distance": 223.6
+    },
+    {
+     "steps": [],
+     "weight": 5.9,
+     "summary": "",
+     "duration": 5.9,
+     "distance": 138.9
+    },
+    {
+     "steps": [],
+     "weight": 7.4,
+     "summary": "",
+     "duration": 7.4,
+     "distance": 172.6
+    }
+   ],
+   "weight_name": "routability",
+   "geometry": "e{_ik@kdrqfDdEHnK|Anb@sjBb@iB}HkCqC_AaHeCsFkCkGmDsE_D{CgD{CmFmBmFuAcG_@cBoAqIqAcLgAgLi@wNwAo[_Jb@qBG}@CuCe@cCy@o]qPiEcC_DqB}CwB{BwAsDaCuBaB{AkAcBiBuCmDmAiAuAy@cDsAuF}CaIqEaL_FgIwC{QgGgA[{H}BwGgBwk@aN_B_@yEaAeB[oAY{@Q}QkEsp@wOqn@kN}@WUEiDk@od@}Iw_@gIQEsA[iTeE{m@kN{@SeOqD{Bk@",
+   "weight": 105.2,
+   "duration": 105.2,
+   "distance": 1535.5
+  }
+ ],
+ "tracepoints": [
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 0,
+   "distance": 5.122382127,
+   "name": "",
+   "location": [
+    87.860822,
+    23.232963
+   ],
+   "hint": "9hpOCEP23pAPAAAAGgAAACEAAAAAAAAAUJ0vQWs3i0GRU7VBAAAAAA8AAAAaAAAAIQAAAAAAAAAOKwEAVqY8BcOBYgGIpjwFwYFiAQIALwAAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 1,
+   "distance": 4.236582453,
+   "name": "",
+   "location": [
+    87.862492,
+    23.232096
+   ],
+   "hint": "9xpOiI87pRANAQAACQAAAAAAAAAAAAAAjyM7Q0HwuEAAAAAAAAAAAA0BAAAJAAAAAAAAAAAAAAAOKwEA3Kw8BWB-YgHqrDwFhH5iAQAA3wYAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 2,
+   "distance": 3.403291558,
+   "name": "",
+   "location": [
+    87.863403,
+    23.233071
+   ],
+   "hint": "_sR_Cq3ekJACAAAABgAAABEAAAAMAAAAO02tQLMdYkG7Sx9CwGbkQQIAAAAGAAAAEQAAAAwAAAAOKwEAa7A8BS-CYgF2sDwFEoJiAQQArw8AAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 3,
+   "distance": 4.617799577,
+   "name": "Grand Trunk Road",
+   "location": [
+    87.864738,
+    23.233502
+   ],
+   "hint": "4-s6g____38CAAAABAAAAAgAAAAHAAAAXm3KQNQcXECEoJxBcluDQQIAAAAEAAAACAAAAAcAAAAOKwEAorU8Bd6DYgHPtTwF24NiAQIAPwAAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 4,
+   "distance": 0.1508006307,
+   "name": "Grand Trank Road",
+   "location": [
+    87.86541,
+    23.234633
+   ],
+   "hint": "LRtOiP___38DAAAABgAAAAgAAAAIAAAAbcoDQWoZzUBwj6FBRG6fQQMAAAAGAAAACAAAAAgAAAAOKwEAQrg8BUmIYgFBuDwFSohiAQQAXwIAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 5,
+   "distance": 5.77932777,
+   "name": "Grand Trunk Road",
+   "location": [
+    87.866214,
+    23.235963
+   ],
+   "hint": "_GRfiP___38BAAAACgAAAA8AAAAqAAAAFZKHQM4vlUETSRBCEt_GQgEAAAAKAAAADwAAACoAAAAOKwEAZrs8BXuNYgExuzwFjY1iAQIATwEAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 6,
+   "distance": 6.164456422,
+   "name": "Grand Trunk Road",
+   "location": [
+    87.866646,
+    23.237225
+   ],
+   "hint": "aWNfiP___38BAAAAAwAAAAAAAAAPAAAARgOUQPWnXEAAAAAAUZIMQgEAAAADAAAAAAAAAA8AAAAOKwEAFr08BWmSYgFQvTwFWpJiAQAADwEAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 0,
+   "waypoint_index": 7,
+   "distance": 5.684528305,
+   "name": "Grand Trunk Road",
+   "location": [
+    87.867286,
+    23.239155
+   ],
+   "hint": "8xsdjf___38AAAAABQAAAE4AAAAAAAAAGc-gP33dGkHHtzdDAAAAAAAAAAAFAAAATgAAAAAAAAAOKwEAlr88BfOZYgFgvzwF_5liAQYA3wAAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 1,
+   "waypoint_index": 8,
+   "distance": 2.347737443,
+   "name": "Grand Trunk Road",
+   "location": [
+    87.867647,
+    23.240364
+   ],
+   "hint": "ZGNfiP___38ZAAAAGgAAAB0AAAAAAAAAQKRxQlt_hT_fo4lCAAAAABkAAAAaAAAAHQAAAAAAAAAOKwEA_8A8BayeYgHpwDwFsp5iAQIADwEAAAAA",
+   "matchings_index": 0
+  },
+  {
+   "alternatives_count": 4,
+   "waypoint_index": 9,
+   "distance": 2.902048189,
+   "name": "Grand Trunk Road",
+   "location": [
+    87.86813,
+    23.241857
+   ],
+   "hint": "aFTfkP___38DAAAADQAAAAAAAABFAAAAVjznQMklwUEAAAAAsZAjQwMAAAANAAAAAAAAAEUAAAAOKwEA4sI8BYGkYgH9wjwFeaRiAQAALwEAAAAA",
+   "matchings_index": 0
+  }
+ ]
+}

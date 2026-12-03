@@ -104,7 +104,7 @@ void main() {
       });
 
       expect(c.syncIntervalSeconds, 300);
-      expect(c.distanceFilterMetres, 20);
+      expect(c.distanceFilterMetres, 10); // local default
       expect(c.movementExitSpeedKmh, 3);
       expect(c.liveSyncIntervalSeconds, 15);
     });
@@ -120,7 +120,7 @@ void main() {
       expect(c.syncIntervalSeconds, 300);
       expect(c.liveSyncIntervalSeconds, 15);
       expect(c.movementExitSpeedKmh, 3);
-      expect(c.distanceFilterMetres, 20);
+      expect(c.distanceFilterMetres, 10); // local default
     });
 
     test('a v9 server is read as sent', () {

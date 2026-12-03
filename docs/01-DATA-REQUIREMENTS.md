@@ -98,7 +98,7 @@ Employee → Attendance (one per calendar day)
 | `joiningTime` | datetime | O | SRV | First **valid** session start — the authoritative joining time. Null when absent |
 | `endTime` | datetime | O | SRV | Last session close. Null while the day is open |
 | `sessionCount` | int | R | SRV | |
-| `workedDuration` | duration | R | SRV | **Evidence-bounded since 2026-11-06 (built, not deployed).** Sum of session durations, excludes gaps *between* sessions — and each session now runs `started_at → last evidence`, not `started_at → ended_at ?? now`. An **interior** dark gap counts; a **trailing** dark tail does not; a session with no fixes contributes 0. Same field, same type, **corrected value** (`02` §3.16, `09`) |
+| `workedDuration` | duration | R | SRV | **Evidence-bounded since 2026-11-06 (built, not deployed).** Sum of session durations, excludes gaps *between* sessions — and each session now runs `started_at → last evidence`, not `started_at → ended_at ?? now`. An **interior** dark gap counts; a **trailing** dark tail does not; a session with no fixes contributes 0. Same field, same type, **corrected value** (`02` §3.16, `09`). **Mocked fixes are not evidence (user-approved 2026-12-04, built in-tree 2026-12-04, not deployed):** "last evidence" is the last fix with `isMocked = false`, in every algo version, so a trailing mocked stretch is trimmed like a dark tail and an all-mocked session contributes 0. A mocked stretch *between* real fixes still sits inside the evidence span (`02` §3.12 v4 item 5). No historical figure moves — every pre-039 fix is `is_mocked = 0` |
 | `distanceKm` | double | R | SRV | Sum of session distances. **Still the verified figure**, never verified + incomplete |
 | `verifiedDistanceKm` | double? | O | SRV | **Migration 036, built / untracked / not deployed.** Alias of `distanceKm` for a v2 row. **`null` means the row predates the engine** — render as "not measured", never 0 |
 | `incompleteDistanceKm` | double? | O | SRV | Distance across INCOMPLETE gaps, deliberately kept **out** of the headline figure so an under-count becomes visible and attributable instead of silent. Same null rule |
@@ -134,12 +134,14 @@ windows for 24 h on the premise that they cannot change — see `02` §3.16.
 | `index` | int | R | SRV | 1-based within the day — rendered as "Session 2" |
 | `startTime` | datetime | R | EMP | Stamped from the **first GPS fix**, not the button tap |
 | `endTime` | datetime | O | EMP | Null ⇒ session open |
-| `distanceKm` | double | R | SRV | Computed from the fix chain, **gated** since 2026-11-05 — weak fixes and sub-threshold hops do not count (`02` §3.12) |
-| `locationPoints` | int | R | SRV | Count of accepted fixes — the **raw** stored count, not the number that moved `distanceKm` |
+| `distanceKm` | double | R | SRV | The headline. v1/v2: computed from the fix chain, **gated** since 2026-11-05 — weak fixes and sub-threshold hops do not count. v3 (037, built): the device odometer `clientDistanceKm`, falling back to verified while null. **v4 (built in-tree 2026-12-03, not committed, not deployed): `max(clientDistanceKm, verifiedDistanceKm)`, mocked fixes excluded.** `02` §3.12 |
+| `locationPoints` | int | R | SRV | Count of accepted fixes — the **raw** stored count, not the number that moved `distanceKm`. **Mocked fixes are counted** (unchanged by the 2026-12-04 decision) |
 | `verifiedDistanceKm` | double? | O | SRV | **Migration 036, built / untracked / not deployed.** `null` = row predates the engine, which is **not** 0 |
 | `incompleteDistanceKm` | double? | O | SRV | Distance the engine measured but cannot vouch for, across INCOMPLETE gaps. Same null rule |
 | `gpsCoveragePercent` | double? | O | SRV | Same null rule |
 | `distanceAlgoVersion` | int | R | SRV | `1` = the pre-036 rule, frozen at session creation and never upgraded. This is what makes historical distances immovable across the algorithm change |
+| `clientDistanceKm` | double? | O | EMP | **Built (037, algo v3).** The device's absolute per-session odometer as last reported via `measuredDistanceKm`; server keeps the max. `null` = no report yet or pre-v3. Transparency only — read `distanceKm` |
+| `mockedFixCount` | int | R | SRV | **Built in-tree 2026-12-03, not committed, not deployed** (`Present::session`; app parses it, default 0). Fixes stored for the session with `isMocked = true`; `0` for old rows. Admin flag for fake-GPS use (`02` §3.12 v4) |
 | `startLatitude` | double | R | EMP | |
 | `startLongitude` | double | R | EMP | |
 | `isOpen` | bool | D | — | `endTime == null` |
@@ -157,14 +159,20 @@ windows for 24 h on the premise that they cannot change — see `02` §3.16.
 | `speedKmh` | double | R | SYS | Drives `MovementStatus` against `movementSpeedThresholdKmh` |
 | `recordedAt` | datetime | R | SYS | Device clock. Server also stamps `received_at` — clock skew is real |
 | `syncState` | enum | R | EMP | `synced queued failed`. Client-side only; the server never returns anything but `synced` |
+| `isMocked` | bool | O | SYS | OS mock-location flag. Device-side since 2026-12-03 (kept in the offline queue; never moves the device odometer or anchors the jump filter). **Write side, tuple slot 7 / object key: built in-tree 2026-12-03 on both sides, not committed, not deployed** (`02` §3.11); stored as `location_fixes.is_mocked` (039). **Read side, `GET /routes` tuple slot 7: built 2026-12-04 on both sides, in-tree, not deployed** (`02` §3.7). Absent = false. User decision 2026-12-04: **stored and drawn, marked as fake ("Fake GPS" on the admin map), counted in `locationPoints`, but never counted toward any distance, stops/visits, or worked time.** Live `lastFix` unchanged for now |
 
-Volume: one fix per `locationIntervalSeconds` (default 30 s) per open session.
-≈ 1 000 fixes / employee / 8 h day. This is the table that dictates the schema.
+Volume: one fix per `locationIntervalSeconds` per open session — default **10 s** (server materialising default and, since 2026-12-03, the device fallback; orgs keep their saved value), thinned by the 10 m distance filter when slow.
+Up to ≈ 2 900 fixes / employee / 8 h day of continuous movement. This is the table that dictates the schema.
 
 ### 2.4 `SyncSnapshot` — offline queue state (client-only, never persisted server-side)
 
 `queued` int R · `failed` int R · `lastSyncedAt` datetime O · `isOnline` bool R ·
 `isClean` D (`queued == 0 && failed == 0`).
+
+**Device odometer state (client-only, specified 2026-12-04, being built).** The app saves its
+running per-session odometer and resumes it after a process restart rather than restarting
+from the server's last stored `clientDistanceKm`. No wire change. Not covered: an **offline**
+cold start still does not resume tracking, because `TrackingController.load()` learns the open session from the server.
 
 ### 2.5 `StopRecord` — a dwell derived from the fix chain
 
@@ -434,6 +442,9 @@ Derived: `isLongStop(threshold)`, `isDegraded`, `isWorking`.
 
 `employeeId` R · `date` R · `points` `LocationLog[]` R · `sessions[]` R · `stops[]` R ·
 `visits[]` R · `totalDistanceKm` R.
+`points` on the wire are `[lat, lng, t, acc, spd, sessionIdx, heading, isMocked]` tuples;
+slot 7 `isMocked` built 2026-12-04 (`02` §3.7), absent = false. Derived on the client:
+`mockedFixCount` (sum over sessions) and the "Fake GPS" segments/legend.
 Derived: `bounds` (`LatLngBounds`), `segments` (points grouped by session so a break never
 draws a phantom straight line), `firstFixAt`, `lastFixAt`, `queuedCount`, `isEmpty`
 (< 2 points).

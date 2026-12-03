@@ -51,7 +51,13 @@ class _FakeGeolocator extends GeolocatorPlatform {
       controller.stream;
 }
 
-Position _pos({required double accuracy, DateTime? at, double lat = 23.24, double lng = 87.86}) =>
+Position _pos({
+  required double accuracy,
+  DateTime? at,
+  double lat = 23.24,
+  double lng = 87.86,
+  bool isMocked = false,
+}) =>
     Position(
       latitude: lat,
       longitude: lng,
@@ -63,6 +69,7 @@ Position _pos({required double accuracy, DateTime? at, double lat = 23.24, doubl
       headingAccuracy: 0,
       speed: 0,
       speedAccuracy: 0,
+      isMocked: isMocked,
     );
 
 LocationLog _fix(
@@ -70,6 +77,7 @@ LocationLog _fix(
   String session = 'ses_1',
   double accuracy = 8,
   bool lowAccuracy = false,
+  bool isMocked = false,
 }) =>
     LocationLog(
       id: id,
@@ -81,6 +89,7 @@ LocationLog _fix(
       recordedAt: DateTime.utc(2026, 1, 1, 10),
       syncState: SyncState.queued,
       lowAccuracy: lowAccuracy,
+      isMocked: isMocked,
     );
 
 void main() {
@@ -111,6 +120,47 @@ void main() {
       expect(back.recordedAt.isUtc, isFalse);
       expect(back.syncState, original.syncState);
       expect(back.lowAccuracy, isTrue);
+    });
+
+    test('isMocked survives the disk round-trip', () {
+      final LocationLog mocked = _fix('loc_m', isMocked: true);
+      expect(mocked.toJson()['isMocked'], isTrue);
+      expect(LocationLog.fromJson(mocked.toJson()).isMocked, isTrue);
+
+      final LocationQueueData back = LocationQueueData.fromJson(
+        LocationQueueData(fixes: <LocationLog>[_fix('a'), mocked]).toJson(),
+      );
+      expect(back.fixes.map((LocationLog f) => f.isMocked), <bool>[false, true]);
+    });
+
+    test('an entry queued before isMocked existed decodes as a real fix', () {
+      // Exactly what an older build wrote to disk: no isMocked key at all.
+      final Map<String, dynamic> legacy = <String, dynamic>{
+        'id': 'loc_old',
+        'sessionId': 'ses_1',
+        'latitude': 23.24,
+        'longitude': 87.86,
+        'accuracy': 8,
+        'speedKmh': 0,
+        'recordedAt': '2026-01-01T10:00:00.000Z',
+        'syncState': 'queued',
+        'lowAccuracy': false,
+      };
+      expect(LocationLog.fromJson(legacy).isMocked, isFalse);
+
+      final LocationQueueData data = LocationQueueData.fromJson(
+        <String, dynamic>{
+          'fixes': <dynamic>[legacy],
+          'failed': 0,
+          'lastSyncedAt': null,
+        },
+      );
+      expect(data.fixes.single.id, 'loc_old');
+      expect(data.fixes.single.isMocked, isFalse);
+    });
+
+    test('a real fix does not grow an isMocked key on disk', () {
+      expect(_fix('a').toJson().containsKey('isMocked'), isFalse);
     });
 
     test('LocationQueueData carries fixes, failed count and lastSyncedAt', () {
@@ -312,6 +362,100 @@ void main() {
 
       expect(await service.health(), LocationHealth.ok);
       expect(service.queuedCount, 5, reason: 'every weak fix is still kept');
+    });
+  });
+
+  group('mock-location fixes', () {
+    late _FakeGeolocator platform;
+    late _FakeQueueStore store;
+    late GeoLocationService service;
+
+    setUp(() async {
+      platform = _FakeGeolocator();
+      GeolocatorPlatform.instance = platform;
+      store = _FakeQueueStore();
+      service = GeoLocationService(
+        queueStore: store,
+        persistDebounce: debounce,
+      );
+      await settle();
+      await service.startTracking(sessionId: 'ses_1');
+    });
+
+    tearDown(() async {
+      await service.dispose();
+      await platform.controller.close();
+    });
+
+    test('are queued and flagged, so the record exists', () async {
+      final List<LocationLog> seen = <LocationLog>[];
+      final StreamSubscription<LocationLog> sub =
+          service.track(sessionId: 'ses_1').listen(seen.add);
+
+      platform.controller.add(_pos(accuracy: 5, isMocked: true));
+      await settle();
+
+      expect(service.queuedCount, 1);
+      expect(seen.single.isMocked, isTrue);
+      expect(store.data.fixes.single.isMocked, isTrue,
+          reason: 'the flag is persisted with the offline queue');
+      await sub.cancel();
+    });
+
+    test('never become the jump anchor for real fixes', () async {
+      final DateTime t0 = DateTime.now();
+      // Real fix, then a spoofed point ~55 km away, then a real fix next to
+      // the first. Were the spoof the anchor, the third fix would imply
+      // >100 km/h from it and be dropped as a jump.
+      platform.controller.add(_pos(accuracy: 5, at: t0));
+      platform.controller.add(_pos(
+        accuracy: 5,
+        lat: 23.74,
+        at: t0.add(const Duration(seconds: 10)),
+        isMocked: true,
+      ));
+      platform.controller.add(_pos(
+        accuracy: 5,
+        lat: 23.2401,
+        at: t0.add(const Duration(seconds: 20)),
+      ));
+      await settle();
+
+      expect(service.queuedCount, 3,
+          reason: 'the real fix after a spoof is kept, not dropped as a jump');
+    });
+  });
+
+  group('GPS settings', () {
+    test('stationary mode keeps high accuracy; only the interval stretches',
+        () {
+      final GeoLocationService service = GeoLocationService(
+        queueStore: _FakeQueueStore(),
+        persistDebounce: debounce,
+      );
+      final LocationSettings moving = service.streamSettings(stationary: false);
+      final LocationSettings parked = service.streamSettings(stationary: true);
+
+      expect(moving.accuracy, LocationAccuracy.high);
+      expect(parked.accuracy, LocationAccuracy.high,
+          reason: 'coarse (balanced-power) fixes make slow travel '
+              'uncountable on the odometer');
+      expect(parked.distanceFilter, moving.distanceFilter,
+          reason: 'the distance filter applies in both modes');
+
+      // flutter_test runs as Android, so these are AndroidSettings.
+      expect((moving as AndroidSettings).intervalDuration,
+          const Duration(seconds: 10));
+      expect((parked as AndroidSettings).intervalDuration,
+          const Duration(seconds: 30));
+      unawaited(service.dispose());
+    });
+
+    test('local defaults: 10 s capture, 10 m filter, 100 km/h jump ceiling',
+        () {
+      expect(TrackingConfig.defaults.locationIntervalSeconds, 10);
+      expect(TrackingConfig.defaults.distanceFilterMetres, 10);
+      expect(TrackingConfig.defaults.maxJumpKmh, 100);
     });
   });
 }

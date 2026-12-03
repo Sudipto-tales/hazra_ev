@@ -14,6 +14,9 @@ import '../../../data/models/models.dart' hide LatLngBounds;
 import 'live_marker.dart';
 import 'live_pin.dart';
 import 'map_chrome.dart';
+import 'route_accuracy.dart' show FakeGpsTrail;
+import 'route_painter.dart'
+    show fakeGpsColor, kFakeDash, kFakeFixRadius, kFakeGap;
 import 'trail_arrows.dart';
 
 /// The map half of the live team screen: tiles, trails, markers, clusters.
@@ -36,6 +39,8 @@ class LiveTeamMap extends StatefulWidget {
     required this.clock,
     required this.trails,
     required this.fullTrails,
+    this.fakeTrails = const <String, FakeGpsTrail>{},
+    this.fakeFullTrails = const <String, FakeGpsTrail>{},
     required this.selectedId,
     required this.onSelect,
   });
@@ -59,6 +64,15 @@ class LiveTeamMap extends StatefulWidget {
   /// employee's full trail is drawn, so picking one person swaps their 30-minute
   /// tail for the full day without turning the whole map into spaghetti.
   final Map<String, List<List<GeoPoint>>> fullTrails;
+
+  /// Employee id → the mock-location part of their 30-minute window. Drawn on
+  /// top of [trails] as a red dash with hollow red rings on each spoofed fix,
+  /// the same treatment as the route map. Absent means none.
+  final Map<String, FakeGpsTrail> fakeTrails;
+
+  /// The same for the whole day; consulted only for the selected employee,
+  /// exactly as [fullTrails] is.
+  final Map<String, FakeGpsTrail> fakeFullTrails;
 
   final String? selectedId;
   final ValueChanged<String?> onSelect;
@@ -341,6 +355,7 @@ class _LiveTeamMapState extends State<LiveTeamMap>
                     final List<LiveMarker> markers = _derive(now);
                     final double t = _eased.value;
                     final List<_TrailDraw> draws = _trailDraws(markers);
+                    final List<FakeGpsTrail> fakes = _fakeDraws(markers);
                     return Stack(
                       children: <Widget>[
                         PolylineLayer<Object>(
@@ -348,6 +363,14 @@ class _LiveTeamMapState extends State<LiveTeamMap>
                         ),
                         if (_zoom > MapConfig.liveClusterMaxZoom)
                           MarkerLayer(markers: _trailArrows(draws)),
+                        if (fakes.isNotEmpty) ...<Widget>[
+                          PolylineLayer<Object>(
+                            polylines: _fakeLines(fakes),
+                          ),
+                          CircleLayer<Object>(
+                            circles: _fakeRings(fakes, plate),
+                          ),
+                        ],
                         MarkerLayer(markers: _markers(markers, t)),
                       ],
                     );
@@ -492,6 +515,52 @@ class _LiveTeamMapState extends State<LiveTeamMap>
 
     return out;
   }
+
+  /// The fake-GPS overlays to draw, by the same rule as [_trailDraws]: the
+  /// whole day for the selected employee, the 30-minute window for everyone
+  /// else.
+  List<FakeGpsTrail> _fakeDraws(List<LiveMarker> markers) {
+    final List<FakeGpsTrail> out = <FakeGpsTrail>[];
+    for (final LiveMarker marker in markers) {
+      final bool selected = marker.employeeId == widget.selectedId;
+      final FakeGpsTrail? fake = (selected
+              ? widget.fakeFullTrails[marker.employeeId]
+              : null) ??
+          widget.fakeTrails[marker.employeeId];
+      if (fake != null && !fake.isEmpty) out.add(fake);
+    }
+    return out;
+  }
+
+  /// Red dashed stretches over the trail — no fade, no identity hue: fake is a
+  /// state of the data, not a person, and it must not fade away at the tail.
+  List<Polyline<Object>> _fakeLines(List<FakeGpsTrail> fakes) => <Polyline<Object>>[
+        for (final FakeGpsTrail f in fakes)
+          for (final List<GeoPoint> line in f.lines)
+            if (line.length >= 2)
+              Polyline<Object>(
+                points: _toLatLng(line),
+                color: fakeGpsColor,
+                strokeWidth: 3,
+                pattern: StrokePattern.dashed(
+                  segments: const <double>[kFakeDash, kFakeGap],
+                ),
+              ),
+      ];
+
+  /// Hollow red rings on each spoofed fix.
+  List<CircleMarker<Object>> _fakeRings(List<FakeGpsTrail> fakes, Color plate) =>
+      <CircleMarker<Object>>[
+        for (final FakeGpsTrail f in fakes)
+          for (final GeoPoint p in f.fixes)
+            CircleMarker<Object>(
+              point: LatLng(p.latitude, p.longitude),
+              radius: kFakeFixRadius,
+              color: plate,
+              borderColor: fakeGpsColor,
+              borderStrokeWidth: 1.8,
+            ),
+      ];
 
   static List<LatLng> _toLatLng(List<GeoPoint> points) => points
       .map((GeoPoint p) => LatLng(p.latitude, p.longitude))

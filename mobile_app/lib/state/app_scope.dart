@@ -5,6 +5,7 @@ import '../data/company_directory.dart';
 import '../data/repositories/admin_repository.dart';
 import '../data/repositories/employee_repository.dart';
 import '../data/repositories/tracking_repository.dart';
+import '../services/background_reliability.dart';
 import '../services/location_service.dart';
 import 'notification_center.dart';
 import 'settings_controller.dart';
@@ -26,6 +27,7 @@ class AppScope extends InheritedWidget {
     required this.notifications,
     required super.child,
     this.trackingRepository = const NoopTrackingRepository(),
+    this.backgroundReliability = const NoopBackgroundReliability(),
     this.api,
   });
 
@@ -48,6 +50,12 @@ class AppScope extends InheritedWidget {
   final TrackingRepository trackingRepository;
 
   final LocationService locationService;
+
+  /// Battery-optimisation exemption + OEM autostart guidance — what keeps the
+  /// tracker alive with the screen off. Defaults to the no-op ("all fine") so
+  /// a test tree needs nothing.
+  final BackgroundReliability backgroundReliability;
+
   final TrackingController tracking;
   final SettingsController settings;
 
@@ -79,6 +87,7 @@ class AppScope extends InheritedWidget {
       companies != oldWidget.companies ||
       trackingRepository != oldWidget.trackingRepository ||
       api != oldWidget.api ||
+      backgroundReliability != oldWidget.backgroundReliability ||
       tracking != oldWidget.tracking ||
       settings != oldWidget.settings ||
       notifications != oldWidget.notifications;

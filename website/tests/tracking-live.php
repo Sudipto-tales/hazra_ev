@@ -146,7 +146,7 @@ check(is_float($valid['headingDeg']) && abs($valid['headingDeg'] - 123.4) < 0.00
 db_execute("DELETE FROM day_routes WHERE employee_id = 'emp1'");
 Engine::buildDayRoute('emp1', $date);
 $polyline = json_decode(db_fetch_one("SELECT polyline FROM day_routes WHERE employee_id = 'emp1'")['polyline'], true);
-check(count($polyline[0]) === 7, 'route point tuples must carry slot 6, got ' . count($polyline[0]) . ' slots');
+check(count($polyline[0]) === 8, 'route point tuples must carry slots 6 and 7, got ' . count($polyline[0]) . ' slots');
 
 /** Runs one controller call in a forked child so the Envelope's exit() does not end the suite. */
 function request(string $controller, string $method, array $post, array $principal, array $server = []): array {

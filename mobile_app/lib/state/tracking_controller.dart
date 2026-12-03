@@ -10,6 +10,7 @@ import '../data/models/models.dart';
 import '../data/repositories/employee_repository.dart';
 import '../data/repositories/tracking_repository.dart';
 import '../services/location_service.dart';
+import '../services/odometer_store.dart';
 import '../services/session_notification_service.dart';
 
 enum StartDayOutcome {
@@ -61,11 +62,14 @@ class TrackingController extends ChangeNotifier {
     required LocationService locationService,
     TrackingRepository? trackingRepository,
     SessionNotificationService? sessionNotifications,
+    OdometerStore? odometerStore,
     this.config = TrackingConfig.defaults,
     this.outboxRetryInterval = const Duration(seconds: 30),
+    this.odometerPersistDebounce = const Duration(seconds: 2),
   })  : _repo = repository,
         _location = locationService,
         _sessionNotif = sessionNotifications,
+        _odometerStore = odometerStore,
         // The no-op is the mock/no-server path, and the safe default for a
         // caller that has not been updated: it keeps the day working locally
         // and never claims anything reached a server.
@@ -190,6 +194,43 @@ class TrackingController extends ChangeNotifier {
 
   /// Distance measured on this device since that baseline.
   double _openSessionLocalKm = 0;
+
+  // ------------------------------------------------- durable odometer (Fix A)
+  //
+  // The three fields above live in memory, so a killed process used to lose
+  // every leg measured since the last upload, the chord across the dead
+  // window, and the legs behind fixes still sitting in the offline queue.
+  // They are mirrored to [_odometerStore] on a debounce after every leg and
+  // restored by [load] when the same session is still open.
+
+  /// Durable mirror of the open session's odometer. Null disables persistence
+  /// (tests and the composition root opt in; see `main.dart`).
+  final OdometerStore? _odometerStore;
+
+  /// How long odometer writes coalesce. Legs land at most every few seconds,
+  /// so this is effectively one small write per leg.
+  final Duration odometerPersistDebounce;
+
+  Timer? _odometerTimer;
+
+  /// Store operations run strictly in order, so a debounced save can never
+  /// land after the clear that was meant to supersede it.
+  Future<void> _odometerOps = Future<void>.value();
+
+  /// Set by [forgetOdometerOnSignOut]; no writes until the next [load] or
+  /// [startDay], so a signed-out device leaves nothing behind.
+  bool _odometerSuspended = false;
+
+  /// The device-side id a resumed session's fixes were recorded under, when
+  /// it differs from the server id the session resumed as. Kept so a second
+  /// restart still matches, and so the restored queue can be addressed.
+  String? _odometerClientId;
+
+  /// True while [_distanceAnchor] is the anchor restored from disk. The
+  /// location service's jump filter starts empty after a restart and cannot
+  /// see across it, so the one chord measured from this anchor gets the same
+  /// `maxJumpKmh` check here.
+  bool _anchorRestored = false;
 
   /// Device session id → what the server still owes an answer on.
   ///
@@ -419,6 +460,10 @@ class TrackingController extends ChangeNotifier {
     try {
       final HomeSnapshot fresh = await _repo.home();
       if (_disposed) return;
+      // Taken before the slate is wiped: on a re-load in the same process the
+      // in-memory odometer is fresher than anything on disk.
+      final OdometerState? live = _liveOdometer();
+      _odometerSuspended = false;
       // A full load is a clean slate: whatever was measured locally belonged
       // to the state being replaced, and the server's number is the baseline
       // for everything measured from here.
@@ -442,17 +487,27 @@ class TrackingController extends ChangeNotifier {
           open.id,
           () => _SessionOutbox(clientId: open.id)..serverId = open.id,
         );
-        // Resumed, so the server's figure for this session is what the device
-        // adds to; the first fix after resume opens a fresh measuring chain.
-        _openSessionBaselineKm = open.distanceKm;
-        _openSessionLocalKm = 0;
-        _distanceAnchor = null;
+        // Resumed. The server's figure is the floor; the odometer this device
+        // persisted before it was killed may be ahead of it (legs not yet
+        // uploaded, legs behind fixes still in the offline queue).
+        final OdometerState? saved = live != null && live.belongsTo(open.id)
+            ? live
+            : await _loadOdometer();
+        if (_disposed) return;
+        _resumeOdometer(open, saved);
         await _refreshConfig();
         if (_disposed) return;
         await _location.startTracking(sessionId: open.id);
         _listenToLocation();
         _startTicker();
       } else {
+        // No open session on the server. If the process was killed mid-session
+        // and the foreground service came back on its own (auto-restart, boot,
+        // app update), its "tap to resume" notification would otherwise sit
+        // there forever for a session that has since been closed.
+        unawaited(_sessionNotif?.stop());
+        // Whatever odometer is on disk belongs to a session that is over.
+        unawaited(_clearOdometer());
         unawaited(_refreshConfig());
       }
     } catch (e) {
@@ -607,12 +662,18 @@ class TrackingController extends ChangeNotifier {
       // first anchor every later leg is measured from.
       _openSessionBaselineKm = 0;
       _openSessionLocalKm = 0;
-      _distanceAnchor = fix;
+      // A mock-location opening fix is not evidence of a start point; the
+      // first real fix opens the chain instead.
+      _distanceAnchor = fix.isMocked ? null : fix;
+      _anchorRestored = false;
+      _odometerClientId = null;
+      _odometerSuspended = false;
 
       // Open server-side, but do not make the button wait for it. The day is
       // already running as far as the device is concerned; the outbox owns
       // getting the server to agree, and retries until it does.
       _outbox[sessionId] = _SessionOutbox(clientId: sessionId, openFix: fix);
+      _scheduleOdometerPersist();
       unawaited(syncPendingWork());
 
       // Let the (concurrent) config re-read settle before the stream
@@ -814,6 +875,7 @@ class TrackingController extends ChangeNotifier {
       _openSessionBaselineKm = 0;
       _openSessionLocalKm = 0;
       _distanceAnchor = null;
+      unawaited(_clearOdometer());
       unawaited(_location.stopTracking());
       _stopTicker();
     }
@@ -830,6 +892,7 @@ class TrackingController extends ChangeNotifier {
     _stopTicker();
     _snapshot = _emptySnapshot();
     _resetDistance();
+    await _clearOdometer();
     _localActivity.clear();
     _degradedSince = null;
     _autoClosedAt = null;
@@ -847,7 +910,18 @@ class TrackingController extends ChangeNotifier {
     if (_location is GeoLocationService) {
       _location.discardDeletedAccountQueue();
     }
+    // Nothing a deleted account measured may stay on disk, and nothing may be
+    // written again before the next sign-in loads.
+    await forgetOdometerOnSignOut();
     await resetDay();
+  }
+
+  /// Sign-out: wipe the persisted odometer and stop writing it until the next
+  /// [load] / [startDay]. The open session (if any) is the server's to keep;
+  /// on the next sign-in it resumes from the server's figure.
+  Future<void> forgetOdometerOnSignOut() async {
+    _odometerSuspended = true;
+    await _clearOdometer();
   }
 
   // ---------------------------------------------------------------- internals
@@ -883,6 +957,7 @@ class TrackingController extends ChangeNotifier {
                 startLatitude: s.startLatitude,
                 startLongitude: s.startLongitude,
                 endReason: reason,
+                mockedFixCount: s.mockedFixCount,
               )
             : s)
         .toList(growable: false);
@@ -906,6 +981,11 @@ class TrackingController extends ChangeNotifier {
 
     _openSessionBaselineKm = 0;
     _openSessionLocalKm = 0;
+    _anchorRestored = false;
+    _odometerClientId = null;
+    // The final odometer now rides the queued close (closedKm), so the
+    // durable copy has done its job.
+    unawaited(_clearOdometer());
     _applyDistance();
 
     return closedKm;
@@ -1002,10 +1082,18 @@ class TrackingController extends ChangeNotifier {
   /// from the held anchor keeps growing until it clears the step. Advancing
   /// the anchor on every fix is what made this device read higher than the
   /// server every day.
+  ///
+  /// A mock-location fix ([LocationLog.isMocked]) never counts: it is neither
+  /// measured nor allowed to become the anchor, so a spoofed point cannot add
+  /// kilometres on the way out *or* on the way back. It is still queued and
+  /// uploaded by the location service — the record exists, it is just not
+  /// travel.
   void _accumulateDistance(LocationLog fix) {
+    if (fix.isMocked) return;
     final LocationLog? previous = _distanceAnchor;
     if (previous == null) {
       _distanceAnchor = fix;
+      _scheduleOdometerPersist();
       return;
     }
 
@@ -1015,6 +1103,21 @@ class TrackingController extends ChangeNotifier {
       fix.latitude,
       fix.longitude,
     );
+
+    // The one chord across a process restart: measured with the normal step
+    // rule below, but first given the jump check the location service would
+    // have applied had it not restarted with no anchor of its own. An
+    // impossible chord re-anchors on the new fix and counts nothing.
+    if (_anchorRestored) {
+      _anchorRestored = false;
+      final double seconds =
+          fix.recordedAt.difference(previous.recordedAt).inMilliseconds / 1000;
+      if (seconds > 0 && km / seconds * 3600 > config.maxJumpKmh) {
+        _distanceAnchor = fix;
+        _scheduleOdometerPersist();
+        return;
+      }
+    }
 
     final double stepMetres =
         max(config.minStepMetres, config.accuracyStepFactor * fix.accuracy);
@@ -1026,6 +1129,118 @@ class TrackingController extends ChangeNotifier {
     _distanceAnchor = fix;
     _legs.add(_DistanceLeg(fix.recordedAt, km));
     _openSessionLocalKm += km;
+    _scheduleOdometerPersist();
+  }
+
+  // ------------------------------------------------------- durable odometer
+
+  /// The open session's odometer as it stands, or null with none open.
+  OdometerState? _liveOdometer() {
+    final WorkSession? open = activeSession;
+    if (open == null) return null;
+    return OdometerState(
+      sessionId: _odometerClientId ?? open.id,
+      serverSessionId: _outbox[open.id]?.serverId,
+      baselineKm: _openSessionBaselineKm,
+      localKm: _openSessionLocalKm,
+      anchor: _distanceAnchor,
+    );
+  }
+
+  /// Adopt [saved] for the resumed [open] session, or start from the server's
+  /// figure when there is nothing (or nothing of this session's) to adopt.
+  ///
+  /// Starts from `max(server, persisted)`, never the sum: both figures cover
+  /// the same travel from the session's start, the server's from the fixes it
+  /// has received and the device's from every fix it captured. Restored
+  /// queued fixes are not fed in again — the persisted figure already counted
+  /// them when they were captured.
+  void _resumeOdometer(WorkSession open, OdometerState? saved) {
+    double baseline = open.distanceKm;
+    LocationLog? anchor;
+    _odometerClientId = null;
+
+    if (saved != null && saved.belongsTo(open.id)) {
+      baseline = max(open.distanceKm, saved.totalKm);
+      final LocationLog? a = saved.anchor;
+      anchor = a == null || a.isMocked ? null : a;
+      if (saved.sessionId != open.id) {
+        // Started on this device, so its queued fixes carry the device id.
+        // Map it to the server id so the restored queue can drain.
+        _odometerClientId = saved.sessionId;
+        _outbox.putIfAbsent(
+          saved.sessionId,
+          () => _SessionOutbox(clientId: saved.sessionId)..serverId = open.id,
+        );
+      }
+      // The day figure is the server's total plus local legs. What the device
+      // knows beyond the server's session figure rides as one leg stamped now:
+      // the next upload carries it as measuredDistanceKm, and the reconcile
+      // after that upload retires it.
+      final double surplus = baseline - open.distanceKm;
+      if (surplus > 0) _legs.add(_DistanceLeg(DateTime.now(), surplus));
+    } else if (saved != null) {
+      unawaited(_clearOdometer());
+    }
+
+    _openSessionBaselineKm = baseline;
+    _openSessionLocalKm = 0;
+    _distanceAnchor = anchor;
+    _anchorRestored = anchor != null;
+    _applyDistance();
+  }
+
+  Future<OdometerState?> _loadOdometer() async {
+    final OdometerStore? store = _odometerStore;
+    if (store == null) return null;
+    try {
+      await _odometerOps;
+      return await store.load();
+    } catch (e) {
+      debugPrint('[tracking] odometer restore failed: $e');
+      return null;
+    }
+  }
+
+  void _scheduleOdometerPersist() {
+    if (_odometerStore == null || _odometerSuspended || _disposed) return;
+    if (_odometerTimer?.isActive ?? false) return;
+    _odometerTimer =
+        Timer(odometerPersistDebounce, () => unawaited(_persistOdometerNow()));
+  }
+
+  Future<void> _persistOdometerNow() {
+    _odometerTimer?.cancel();
+    _odometerTimer = null;
+    final OdometerStore? store = _odometerStore;
+    if (store == null || _odometerSuspended) return _odometerOps;
+    final OdometerState? state = _liveOdometer();
+    if (state == null) return _odometerOps;
+    return _enqueueOdometerOp(() => store.save(state));
+  }
+
+  Future<void> _clearOdometer() {
+    _odometerTimer?.cancel();
+    _odometerTimer = null;
+    final OdometerStore? store = _odometerStore;
+    if (store == null) return _odometerOps;
+    return _enqueueOdometerOp(store.clear);
+  }
+
+  Future<void> _enqueueOdometerOp(Future<void> Function() op) =>
+      _odometerOps = _odometerOps.then((_) => op()).catchError((Object e) {
+        debugPrint('[tracking] odometer write failed: $e');
+      });
+
+  /// Write any debounced odometer state now and wait for the store. Tests use
+  /// it instead of waiting out [odometerPersistDebounce].
+  @visibleForTesting
+  Future<void> flushOdometer() async {
+    if (_odometerTimer?.isActive ?? false) {
+      await _persistOdometerNow();
+    } else {
+      await _odometerOps;
+    }
   }
 
   /// Fold [server] in as the new baseline and drop the legs it already covers.
@@ -1085,6 +1300,7 @@ class TrackingController extends ChangeNotifier {
                       startLatitude: s.startLatitude,
                       startLongitude: s.startLongitude,
                       endReason: s.endReason,
+                      mockedFixCount: s.mockedFixCount,
                     )
                   : s)
               .toList(growable: false),
@@ -1095,6 +1311,8 @@ class TrackingController extends ChangeNotifier {
   void _resetDistance() {
     _legs.clear();
     _distanceAnchor = null;
+    _anchorRestored = false;
+    _odometerClientId = null;
     _serverDistanceKm = 0;
     _displayedDistanceKm = 0;
     _openSessionBaselineKm = 0;
@@ -1217,6 +1435,9 @@ class TrackingController extends ChangeNotifier {
               startedAt: fix.recordedAt,
             );
             entry.serverId = opened.id;
+            // Record the server id beside the odometer: a cold start only
+            // ever sees that one.
+            if (activeSession?.id == entry.clientId) _scheduleOdometerPersist();
           } on ApiException catch (e) {
             // A terminal "today is not workable" verdict — the day closed, or
             // it is a holiday/weekend — between the device deciding to start and
@@ -1325,10 +1546,13 @@ class TrackingController extends ChangeNotifier {
     // (v3, migration 037). A draining batch for an already-closed session
     // carries nothing — that session's final odometer went up with its close,
     // and this device no longer measures it.
+    // Matched on the server id: after a restart the open session is known by
+    // its server id while restored fixes still carry the device id.
     final WorkSession? open = activeSession;
-    final double? measuredDistanceKm = open != null && open.id == sessionId
-        ? _openSessionBaselineKm + _openSessionLocalKm
-        : null;
+    final double? measuredDistanceKm =
+        open != null && _outbox[open.id]?.serverId == serverId
+            ? _openSessionBaselineKm + _openSessionLocalKm
+            : null;
 
     final LocationSyncResult result = await _sync.pushLocations(
       sessionId: serverId,
@@ -1503,6 +1727,8 @@ class TrackingController extends ChangeNotifier {
 
   @override
   void dispose() {
+    // A graceful teardown flushes the last debounced odometer write.
+    if (_odometerTimer?.isActive ?? false) unawaited(_persistOdometerNow());
     _disposed = true;
     _ticker?.cancel();
     _outboxRetry?.cancel();

@@ -1,5 +1,6 @@
 package com.hazraelectricalbike.app
 
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -21,6 +22,17 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Background-reliability helpers (BackgroundReliability on the Dart
+        // side): who made the phone, and a jump to the OEM's own
+        // autostart / battery screen, which no plugin exposes.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hazra_ev/device")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "manufacturer" -> result.success(Build.MANUFACTURER ?: "")
+                    "openOemSettings" -> result.success(openOemSettings())
+                    else -> result.notImplemented()
+                }
+            }
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hazra_ev/updater")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
@@ -104,6 +116,58 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    /**
+     * Opens the manufacturer's autostart / background-run screen for this app.
+     * These activities are not public API and move between OS versions, so
+     * each brand has a list of known locations tried in order. Returns "oem"
+     * when one opened, "app" when it fell back to this app's system settings
+     * page (where "Battery" lives on every Android), "none" if even that failed.
+     */
+    private fun openOemSettings(): String {
+        val brand = (Build.MANUFACTURER ?: "").lowercase()
+        val candidates: List<ComponentName> = when {
+            brand in listOf("xiaomi", "redmi", "poco") -> listOf(
+                ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+            )
+            brand in listOf("oppo", "realme", "oneplus") -> listOf(
+                ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+                ComponentName("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+                ComponentName("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"),
+                ComponentName("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"),
+            )
+            brand in listOf("vivo", "iqoo") -> listOf(
+                ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+                ComponentName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"),
+                ComponentName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"),
+            )
+            brand == "samsung" -> listOf(
+                ComponentName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+            )
+            brand in listOf("huawei", "honor") -> listOf(
+                ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+                ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"),
+            )
+            else -> emptyList()
+        }
+        for (component in candidates) {
+            try {
+                startActivity(Intent().setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return "oem"
+            } catch (e: Exception) {
+                // Not on this ROM version, or not exported here; try the next.
+            }
+        }
+        return try {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            "app"
+        } catch (e: Exception) {
+            "none"
         }
     }
 

@@ -477,6 +477,7 @@ CREATE TABLE location_fixes (
   speed_kmh    real NOT NULL,
   heading_deg  real,                                 -- NULL = unknown. NOT 0: 0 is due north
   source       text NOT NULL DEFAULT 'STREAM',       -- migration 036: STREAM | HEARTBEAT. NOTHING WRITES IT YET
+  is_mocked    boolean NOT NULL DEFAULT false,      -- migration 039: OS mock-location flag. Stored, never JUMP-rejected; excluded from distance, gaps, stops and (built 2026-12-04, in-tree) worked-time evidence
   PRIMARY KEY (recorded_at, id)
 ) PARTITION BY RANGE (recorded_at);
 
@@ -1136,8 +1137,18 @@ means the one case `source` was added to disambiguate falls back to displacement
 (2) The mobile client's pre-fetch config fallbacks still read the **old** `60 / 20 / 50`,
 so a cold start before the first `GET /config` captures at the pre-036 cadence.
 
-**037 — client-reported odometer (algo v3). On disk, no inbox report here, so named not
-modelled** (committed, unlike 038 below). **038 — holiday recurrence + binary attendance.
+**037 — client-reported odometer (algo v3).** Committed `e3fadaa` 2026-11-07; adds one
+column, `work_sessions.client_distance_km {float} NULL` (no default; NULL = no odometer
+report yet). Modelled 2026-12-04 from the migration file, no inbox report ever covered it.
+**038 is now committed too** (the "untracked" below is the 2026-11-09 state).
+**039 — mocked location fixes. BUILT 2026-12-03, UNTRACKED, NEVER on production** (verified
+by docs-agent 2026-12-04 from `039_mocked_location_fixes.php`). One column:
+`location_fixes.is_mocked {bool} NOT NULL DEFAULT 0` (TINYINT(1) on MySQL/MariaDB, INTEGER on
+SQLite), via re-runnable `addColumn`; `down()` leaves it, as 031/036/037/038 do. Default 0 is
+the truthful reading of every existing row, so no historical figure moves. Algo v4 needs no
+column: `work_sessions.distance_algo_version` (036) carries it. `mockedFixCount` is a read-time
+subquery (`Engine::MOCKED_FIX_COUNT_SQL`), not a stored column. **Deploy note:** the new code
+writes `is_mocked`, so 039 must run (`vayu db:sync`) with the code deploy. `02` §3.11/§3.12. **038 — holiday recurrence + binary attendance.
 BUILT, UNTRACKED, applied on SQLite by `tests/attendance-binary-holidays.php`, NEVER on
 production.** Two decisions land together: (a) `holidays.recurrence text NOT NULL DEFAULT
 'one_time'` (`one_time`|`yearly`; PK stays `(org_id,date)`, `date` the anchor) — additive, no

@@ -13,7 +13,8 @@ import '../../../data/models/models.dart' hide LatLngBounds;
 import '../../../services/osrm_service.dart';
 import 'map_chrome.dart';
 import 'route_accuracy.dart';
-import 'route_painter.dart' show RouteMapColors;
+import 'route_painter.dart'
+    show RouteMapColors, fakeGpsColor, kFakeDash, kFakeFixRadius, kFakeGap;
 import 'trail_arrows.dart';
 
 /// One colour per work session, so a day split by a lunch break reads as two
@@ -41,6 +42,11 @@ Color sessionColor(int index) =>
 /// stroke. It is dotted rather than dashed so it never reads as the dashed
 /// "raw trace under the road match" line, which is a different statement.
 ///
+/// A fake run (any edge touching a mock-location fix) drops the session colour
+/// for [fakeGpsColor] and is dashed on the painter's fake rhythm. It does
+/// **not** fade under a road match: the match is drawn from real fixes, and a
+/// spoofed stretch is the one part of the raw trace that must stay loud.
+///
 /// [underSnap] is true when a road-matched line is drawn on top, in which case
 /// the whole raw trace is already a reference rather than the route.
 @visibleForTesting
@@ -58,6 +64,22 @@ List<Polyline> rawTracePolylines({
       final List<LatLng> points = run.points
           .map((LocationLog p) => LatLng(p.latitude, p.longitude))
           .toList(growable: false);
+
+      if (run.fake) {
+        out.add(
+          Polyline(
+            points: points,
+            color: fakeGpsColor,
+            strokeWidth: 3.5,
+            borderColor: Colors.white,
+            borderStrokeWidth: 1,
+            pattern: StrokePattern.dashed(
+              segments: const <double>[kFakeDash, kFakeGap],
+            ),
+          ),
+        );
+        continue;
+      }
 
       out.add(
         Polyline(
@@ -82,20 +104,42 @@ List<Polyline> rawTracePolylines({
   return out;
 }
 
-/// The route drawn on a real OpenStreetMap basemap, with the GPS trace snapped
-/// to the road network.
+/// Hollow red rings on every mock-location fix — the tile-map twin of the
+/// painter's `_paintFakeFixes`. Pixel-sized (not metres) so they stay legible at
+/// every zoom, and filled with the plate colour so they read as hollow over
+/// the tiles and the line beneath.
+@visibleForTesting
+List<CircleMarker> fakeFixCircles({
+  required RouteAccuracy accuracy,
+  required Color plate,
+}) =>
+    accuracy.fakeFixes
+        .map(
+          (LocationLog p) => CircleMarker(
+            point: LatLng(p.latitude, p.longitude),
+            radius: kFakeFixRadius,
+            color: plate,
+            borderColor: fakeGpsColor,
+            borderStrokeWidth: 1.8,
+          ),
+        )
+        .toList(growable: false);
+
+/// The route drawn on a real tile basemap. By default that is the raw GPS
+/// trace as the handset recorded it — see [MapConfig.snapToRoads] for why
+/// device-side snapping is off.
 ///
-/// Two polylines are drawn on purpose: the faint one is the raw trace as the
-/// handset recorded it, the solid one is the road match. Seeing both is how an
+/// When a road match exists, two polylines are drawn on purpose: the faint one
+/// is the raw trace, the solid one is the road match. Seeing both is how an
 /// admin tells "the employee drove down a side street" apart from "the matcher
-/// guessed". When snapping is off or fails, only the raw trace shows.
+/// guessed". With no match, only the raw trace shows, immediately.
 ///
 /// The match comes from the server when it has one — matched once when the day
 /// closed, cached, and sent as polyline6 beside the trace. Every device that
 /// opens that day then draws the same roads without any of them touching a
-/// matching host. [OsrmService] is the fallback for the cases the server
-/// cannot cover: today's still-open route, and a payload from a server with
-/// matching turned off.
+/// matching host. [OsrmService] is the opt-in fallback (`SNAP_TO_ROADS=true`)
+/// for the cases the server cannot cover: today's still-open route, and a
+/// payload from a server with matching turned off.
 ///
 /// Tiles come from the network, so this widget can fail in a way the painted
 /// fallback cannot. It reports that through [onTilesUnavailable] rather than
@@ -190,6 +234,8 @@ class _RouteTileMapState extends State<RouteTileMap> {
       return;
     }
 
+    // Default path: no server match and device snapping off. Draw the raw
+    // trace as-is — no request, no spinner, no setState.
     if (!MapConfig.snapToRoads) return;
     setState(() => _snapping = true);
     final List<List<LatLng>> result =
@@ -416,6 +462,15 @@ class _RouteTileMapState extends State<RouteTileMap> {
                 CircleLayer(circles: _unsyncedDots(colors)),
               PolylineLayer(polylines: _polylines(colors)),
               if (_zoom > 12) MarkerLayer(markers: _arrowMarkers()),
+              // Above the line and the arrows, under the pins: a spoofed point
+              // must stay visible even where a road match is drawn over it.
+              if (widget.accuracy.hasFake)
+                CircleLayer(
+                  circles: fakeFixCircles(
+                    accuracy: widget.accuracy,
+                    plate: colors.plate,
+                  ),
+                ),
               MarkerLayer(markers: _markers(colors)),
               Scalebar(
                 alignment: Alignment.bottomLeft,
@@ -517,6 +572,24 @@ class _RouteTileMapState extends State<RouteTileMap> {
                     ),
                   ),
                 ],
+                if (widget.accuracy.hasFake) ...<Widget>[
+                  const SizedBox(height: Insets.xs),
+                  MapPill(
+                    background: colors.plate,
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.gps_off_rounded,
+                          size: 13,
+                          color: fakeGpsColor,
+                        ),
+                        SizedBox(width: Insets.xs),
+                        Text('Red dashed: fake GPS'),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -536,12 +609,14 @@ class _RouteTileMapState extends State<RouteTileMap> {
   /// line they ride. Subtle on purpose: the stop, visit, start and end pins
   /// stay the loudest things on the route.
   List<Marker> _arrowMarkers() {
-    final List<List<LatLng>> segments =
-        _hasSnap && _snapped != null ? _snapped! : _rawSegments;
+    final List<(int, List<LatLng>)> segments = _hasSnap && _snapped != null
+        ? <(int, List<LatLng>)>[
+            for (int i = 0; i < _snapped!.length; i++) (i, _snapped![i]),
+          ]
+        : _arrowRuns();
 
     final List<Marker> out = <Marker>[];
-    for (int i = 0; i < segments.length; i++) {
-      final List<LatLng> pts = segments[i];
+    for (final (int i, List<LatLng> pts) in segments) {
       if (pts.length < 2) continue;
       final Color color = _sessionColor(i);
 
@@ -565,6 +640,36 @@ class _RouteTileMapState extends State<RouteTileMap> {
             ),
           ),
         );
+      }
+    }
+    return out;
+  }
+
+  /// The raw trace minus its fake stretches, tagged with the session index
+  /// for colour. A chevron on a spoofed stretch would assert a direction of
+  /// travel nobody travelled; the painter skips them for the same reason.
+  /// Under a road match the arrows ride the matched geometry instead.
+  List<(int, List<LatLng>)> _arrowRuns() {
+    final List<List<LocationLog>> segments = widget.track.segments;
+    final List<(int, List<LatLng>)> out = <(int, List<LatLng>)>[];
+    for (int i = 0; i < segments.length; i++) {
+      if (!widget.accuracy.hasFake) {
+        out.add((
+          i,
+          segments[i]
+              .map((LocationLog p) => LatLng(p.latitude, p.longitude))
+              .toList(growable: false),
+        ));
+        continue;
+      }
+      for (final AccuracyRun run in widget.accuracy.runs(segments[i])) {
+        if (run.fake) continue;
+        out.add((
+          i,
+          run.points
+              .map((LocationLog p) => LatLng(p.latitude, p.longitude))
+              .toList(growable: false),
+        ));
       }
     }
     return out;

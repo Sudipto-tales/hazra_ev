@@ -265,6 +265,7 @@ class WorkSession {
     required this.startLatitude,
     required this.startLongitude,
     this.endReason,
+    this.mockedFixCount = 0,
   });
 
   final String id;
@@ -280,6 +281,11 @@ class WorkSession {
 
   /// Why the session stopped. Null while it is still open.
   final SessionEndReason? endReason;
+
+  /// Fixes in this session the device flagged as coming from a mock-location
+  /// provider (`isMocked`, §3.11). Server-counted and additive: an older server
+  /// omits the key and it reads as 0. Admin screens warn when it is above 0.
+  final int mockedFixCount;
 
   bool get isOpen => endTime == null;
 
@@ -304,6 +310,7 @@ class LocationLog {
     required this.syncState,
     this.lowAccuracy = false,
     this.headingDeg,
+    this.isMocked = false,
   });
 
   /// Rebuild a fix from the on-disk offline queue. Only the device writes this
@@ -327,6 +334,9 @@ class LocationLog {
         ),
         lowAccuracy: json['lowAccuracy'] as bool? ?? false,
         headingDeg: (json['headingDeg'] as num?)?.toDouble(),
+        // Absent on every entry queued before this field existed; those were
+        // never checked, so they decode as real fixes (the old behaviour).
+        isMocked: json['isMocked'] as bool? ?? false,
       );
 
   final String id;
@@ -356,6 +366,16 @@ class LocationLog {
   /// object `headingDeg`); absent and present-but-null are the same thing.
   final double? headingDeg;
 
+  /// The OS flagged this fix as coming from a mock-location provider
+  /// (geolocator `Position.isMocked`). It is kept, queued and uploaded (write
+  /// tuple slot 7) so the record exists, but it never adds to the device
+  /// odometer and never counts as working time — the server computes that.
+  ///
+  /// On a fetched route it is read back from `GET /routes` tuple slot 7
+  /// (§3.7); absent or null there means false. The admin route map draws these
+  /// fixes as fake GPS (see `RouteAccuracy`).
+  final bool isMocked;
+
   /// On-disk shape for the offline queue. Not a wire payload — see
   /// [LocationLog.fromJson].
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -369,6 +389,7 @@ class LocationLog {
         'syncState': syncState.name,
         'lowAccuracy': lowAccuracy,
         if (headingDeg != null) 'headingDeg': headingDeg,
+        if (isMocked) 'isMocked': true,
       };
 }
 

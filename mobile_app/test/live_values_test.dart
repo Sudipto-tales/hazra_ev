@@ -183,6 +183,7 @@ LocationLog _fix(
   double speedKmh = 0,
   DateTime? at,
   String session = '',
+  bool isMocked = false,
 }) =>
     LocationLog(
       id: id,
@@ -193,6 +194,7 @@ LocationLog _fix(
       speedKmh: speedKmh,
       recordedAt: at ?? DateTime.now(),
       syncState: SyncState.queued,
+      isMocked: isMocked,
     );
 
 void main() {
@@ -301,6 +303,25 @@ void main() {
         closeTo(2.22, 0.05),
         reason: 'the open session carries what this device measured for it',
       );
+    });
+
+    test('mock-location fixes add no distance, out or back', () async {
+      location.nextFix = _fix('open', lat: 23.2400, lng: 87.8600);
+      await tracking.startDay();
+      final String sid = tracking.activeSession!.id;
+
+      // A spoofed point ~11 km north, then a real fix back at the start: if
+      // the spoof counted, or became the anchor, ~22 km would be booked.
+      location.emitFix(_fix('m1',
+          lat: 23.3400, lng: 87.8600, session: sid, isMocked: true));
+      location.emitFix(_fix('f1', lat: 23.2400, lng: 87.8600, session: sid));
+      await Future<void>.delayed(Duration.zero);
+      expect(tracking.summary.distanceKm, 0);
+
+      // Real travel after the spoof still counts, from the real anchor.
+      location.emitFix(_fix('f2', lat: 23.2500, lng: 87.8600, session: sid));
+      await Future<void>.delayed(Duration.zero);
+      expect(tracking.summary.distanceKm, closeTo(1.11, 0.03));
     });
 
     test('ignores jitter so a parked phone does not walk', () async {

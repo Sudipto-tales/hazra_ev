@@ -381,12 +381,65 @@ employee-day in `route_geometry` (first single-employee read fills a miss; `subj
 serves cache-only; `php vayu match` backfills). `points` stays authoritative; both are
 sent so an admin tells "rode down a side street" apart from "the matcher guessed".
 
+**Road matching is OFF by default — the raw trace is the product decision (2026-12-03).**
+`MapMatch::enabled()` reads `MATCH_ENABLED` with a default of `'false'`; only `true/1/yes/on`
+turns it on (`api/support/MapMatch.php:266-268`). Disabled means `matched: null` and
+`meta.snap: false` on every day: cached `route_geometry` rows are **neither served nor
+deleted** (re-validated against point count, engine and profile if matching is switched back
+on), and `php vayu match` exits 0 without touching the DB. The app's own OSRM fallback is
+off by default too (`MapConfig.snapToRoads`, opt in with `--dart-define=SNAP_TO_ROADS=true`),
+so by default both clients draw the raw trace. Distance never depends on matching either way.
+No shape change. Value-level notes for when it is on: `matched.engine` is
+`osrm | valhalla | mapbox`; Mapbox profiles read `mapbox/driving` etc. (Mapbox's terms require
+display on a Mapbox map — neither admin map is one; see board TODO); on Valhalla,
+`segments[].confidence` is now **the share of fixes matched or interpolated** (gate ≥ 0.70),
+not the constant 1.0 it used to be. No client gates on `confidence`.
+
 `simplify=` (metres, Douglas–Peucker) is the one real payload lever here — a 1 000-point
 day compresses to ~150 points with no visible change to the polyline. Send
 `simplify=8` for the overview and `simplify=0` when the user zooms in.
-`points` are delivered as a flat `[lat, lng, t, acc, spd, sessionIdx, heading]` tuple
-array, not objects — that is roughly a 4× size reduction on the largest payload in the
+`points` are delivered as a flat `[lat, lng, t, acc, spd, sessionIdx, heading, isMocked]`
+tuple array, not objects — that is roughly a 4× size reduction on the largest payload in the
 system.
+
+**Slot 7 — `isMocked` (user-approved 2026-12-04; BUILT 2026-12-04 on both sides, in-tree,
+NOT committed, NOT deployed — verified by docs-agent 2026-12-04).** User decision 2026-12-04: fake-GPS
+(mocked) points stay visible on the route map, marked as fake, but never count as working
+time.
+
+```
+[lat, lng, t, acc, spd, sessionIdx, heading, isMocked]
+   0    1   2    3    4       5          6        7     <- slot 7 is new, optional, bool
+```
+
+- **`isMocked`: bool.** `true` when the stored fix has `location_fixes.is_mocked = 1`
+  (migration 039).
+- **Additive.** Older clients ignore extra slots. **When slot 7 is absent, clients treat it
+  as `false`.**
+- **When slot 7 is sent, slot 6 is present** (`null` if heading is unknown).
+- Applies to **every endpoint that returns fix tuples or points for drawing a trace**. Checked
+  2026-12-04 by docs-agent: the only one in `website/api/` is `GET /routes` (all `subject=`
+  forms, including `team`). Two server paths build it, and both need the slot:
+  `RoutesController::livePoints` (today, read live from `location_fixes`) and
+  `RoutesController::storedPoints` (every other date; it serves the tuples cached in
+  `day_routes` by `Engine::buildDayRoute`). **Built:** both emit slot 7 as a JSON bool
+  (`(bool) (int) is_mocked`); slot 6 is always present (null when unknown). Cached tuples
+  shorter than 8 slots are padded on read (heading `null`, `isMocked` `false`), and a cached
+  row with no slot 7 on a day that has mocked fixes is treated as stale and rebuilt once via
+  `Engine::buildDayRoute` (`RoutesController::lacksMockedSlot` / `dayHasMockedFix`).
+  `Geo::simplify` is mocked-aware: it simplifies each run of equal mocked-ness separately, so
+  every mocked run keeps its first and last point at every `simplify=`; a trace with no
+  mocked point is byte-identical to before. web-agent confirmed 2026-12-04 that `GET /routes`
+  is the only trace endpoint. `lastFix` (`GET /days`, `GET /employees`, the stream) is a
+  `Present::fix` object, not a tuple, and is **unchanged**: it has no `isMocked` key and
+  still shows the newest fix, mocked or not. Changing that is an open proposal awaiting the
+  user (board TODO, "Pending user decision 2026-12-04"); nothing here specifies it.
+- No historical trace changes: every row stored before 039 has `is_mocked = 0`.
+- **Client rendering (mobile, client-only, no wire change; BUILT 2026-12-04):**
+  `Wire.routeTrack` reads slot 7 (absent/null = false; `true`/`1`/`"1"` = true). Mocked
+  runs are red dashed with a hollow red ring on each mocked fix, on the route map, both
+  renderers, and the live team map trails, with a **"Fake GPS"** legend entry shown only
+  when the track has one.
 
 **Slot 6 — `heading` (specced 2026-11-04, not built).** Degrees clockwise from true north,
 `0`–`359.9`, or **`null` when unknown**. See §3.11 for why unknown is `null` and not `0`.
@@ -401,8 +454,10 @@ the session `seq`; `Engine.php` builds `[$lat, $lng, $t, $acc, $spd, (int) $row[
 the §3.11 **write** path slot 5 is the device `clientId`, because the accepted/rejected
 response has to name each fix (`TrackingController::normaliseFix()` reads `$fix[5]` as the
 id). The two tuples share a *layout*, not a *field list*. Do not "unify" them — the
-asymmetry is load-bearing on both sides. `heading` is slot 6 on both, and it is the only new
-slot on either.
+asymmetry is load-bearing on both sides. `heading` is slot 6 on both. **Slot 7 `isMocked`
+is on both too:** the write tuple since 2026-12-03 (§3.11) and this read tuple since
+2026-12-04 (above, built in-tree). The per-session `mockedFixCount` stays as the count; slot 7 says which
+points. *(Corrected 2026-12-04: this paragraph used to say the read tuple did not carry it.)*
 
 ### 3.8 Reports — **one route serves three lists**
 
@@ -537,8 +592,8 @@ effectively free after the first pull.
 
 ```
 POST  /tracking/sessions              {clientId, startedAt, fix}          → WorkSession
-PATCH /tracking/sessions/{id}         {endedAt, fix, reason: pause|end}   → WorkSession
-POST  /tracking/locations             {sessionId, fixes:[...]}            → accepted/rejected
+PATCH /tracking/sessions/{id}         {endedAt, fix, reason: pause|end, measuredDistanceKm?}   → WorkSession
+POST  /tracking/locations             {sessionId, fixes:[...], measuredDistanceKm?}            → accepted/rejected
 POST  /tracking/health                {locationHealth, permission, isOnline}
 POST  /tracking/watch                 {employeeIds:[...], ttlSeconds?}    → watch deadlines
                                       admin only — specced 2026-11-04, not built
@@ -631,6 +686,49 @@ genuine northward heading — it would render missing data as data. The validati
 therefore: accept `0 <= heading < 360` and store it; store **`null`** for absent, `null`,
 negative, `NaN`, or `>= 360`. Never substitute a default. Storage is
 `heading_deg real NULL` — `03-DATABASE-SCHEMA.md` §5.
+
+**`measuredDistanceKm` (built with migration 037 / algo v3, committed `e3fadaa` 2026-11-07;
+documented here 2026-12-04, it had never been written into this plan).** Optional number on
+`POST /tracking/locations` and `PATCH /tracking/sessions/{id}`: the device's ABSOLUTE
+odometer for this session (its resume baseline plus what it measured since).
+`TrackingController::applyClientOdometer` stores `max(stored, reported)` into
+`work_sessions.client_distance_km`, so replays and out-of-order batches are harmless and a
+device handoff never loses distance. Ignored for sessions below algo v3; absent,
+non-numeric or negative never fails the batch.
+
+#### Fix wire shape — slot 7 `isMocked`, additive only (**BUILT 2026-12-03 on both sides, in-tree, NOT committed, NOT deployed** — verified by docs-agent 2026-12-04)
+
+Built: server reads tuple slot 7 / object key `isMocked` (`TrackingController::normaliseFix`) and stores `location_fixes.is_mocked` (migration 039, `Engine::ingest`); the app always sends slot 6 (null when unknown) and slot 7
+(`TrackingRepository` tuple + object encoders), and `headingDeg` + `isMocked` on the object form.
+`website/tests/tracking-mocked.php` passes (re-run by docs-agent 2026-12-04).
+
+Additive and non-breaking. The tuple grows one more slot:
+
+```
+[lat, lng, t, acc, spd, clientId, heading, isMocked]
+   0    1   2    3    4      5        6        7      <- slot 7 is new, optional, bool
+```
+
+- **`isMocked`: bool, optional, per fix.** True when the OS flagged the fix as coming from a
+  mock-location provider (Android `Position.isMocked`).
+- **Sending slot 7 requires slot 6 (heading) to be present, as `null` when unknown.**
+- **Absent or `null` means `false`**, so 6-slot and 7-slot tuples from older apps stay valid
+  and mean exactly what they meant before.
+- **Object form** (session open/close `fix` objects): key **`isMocked: bool`**, optional,
+  default `false`.
+- **Mocked fixes are stored and shown on the trace (flagged, §3.7 slot 7), but never count
+  toward any distance figure, nor (specified 2026-12-04) as worked-time evidence** (§3.12 v4
+  item 5). Not a rejection reason — the record must exist.
+- **A mocked fix is never JUMP-rejected and is never the JUMP anchor** for the next fix
+  (`Engine::ingest`), so a spoofed position cannot get the next real fix rejected.
+- Read side: the session object carries `mockedFixCount` (§3.12 v4), and **`GET /routes`
+  tuple slot 7 flags each point** (§3.7, specified 2026-12-04).
+- Version skew: a server **without** 039 (production today) runs the old `normaliseFix()`,
+  which ignores extra slots, so an 8-slot tuple is **accepted, with `isMocked` silently
+  dropped** — the fix then counts as real. Nothing breaks, but mocked fixes are only excluded
+  once the server half is deployed. **The new code writes `is_mocked`, so migration 039 must
+  run (`vayu db:sync`) with the code deploy**; in the seconds between code and `db:sync`,
+  ingest can 500 and the phone's durable queue retries.
 
 #### Live watch — pull-on-batch (specced 2026-11-04, not built)
 
@@ -839,6 +937,10 @@ answer stop disagreeing with the phone's.
 
 #### v10 — five more config fields and seven more payload fields (**BUILT, NOT COMMITTED, NOT DEPLOYED**)
 
+> **Corrected 2026-12-04:** 036 is now committed (`fce01e1`, 2026-11-06), as are 037 and 038.
+> docs-agent has not verified which migrations production has applied. The banner below is
+> the 2026-11-06 state, kept for the record.
+>
 > **Status, precisely.** `036_universal_distance_engine.php` is **untracked in git** — not
 > committed, not on `main`, not deployed — and the `Engine`, `ConfigController`, `Present`,
 > `Ctx`, `TrackingController` and `RoutesController` changes beside it are unstaged
@@ -877,7 +979,8 @@ book a straight 5 km chord.
 **New payload fields.** `Session` gains `verifiedDistanceKm`, `incompleteDistanceKm`,
 `gpsCoveragePercent`, `distanceAlgoVersion`; `DaySummary` gains the first three.
 `distanceKm` is **untouched and still means the verified figure** — never verified +
-incomplete.
+incomplete. **That holds for v1/v2 rows only:** from v3 the headline is the client odometer,
+and from v4 the higher of the two — see the v3 and v4 subsections below.
 
 > **The three distance fields are nullable and `null` is not `0`.** It means the row
 > predates the engine and no coverage was ever computed. They must render as "not
@@ -899,10 +1002,10 @@ now writes `location_interval_seconds = 10`, `distance_filter_metres = 10`,
 `min_accuracy_metres = 30` and `version = 10` explicitly (`Ctx.php:169-172`), rather than
 relying on column defaults — neither driver can change an existing column's `DEFAULT`
 without rewriting the table, and SQLite cannot at all. **Org rows an admin has already
-tuned are untouched**, which was the requirement. The mobile client's pre-fetch fallbacks
-still read `60 / 20 / 50` (`tracking_config.dart:5-9`), so a cold start before the first
-`GET /config` answer captures at the old cadence; realigning them is an open mobile-agent
-item.
+tuned are untouched**, which was the requirement. **Updated 2026-12-04:** the mobile
+client's pre-fetch fallbacks now read `locationIntervalSeconds 10`, `distanceFilterMetres 10`,
+`maxJumpKmh 100` (`tracking_config.dart:5-15`, changed 2026-12-03). Existing org rows keep
+their saved values and override these — updating them is an open admin/web-agent item.
 
 **Not built on either side (reported as a work order, verified absent):** a transport-mode
 endpoint. Mode is employee-selected metadata for analytics and drawing only — it must never
@@ -915,6 +1018,86 @@ device does not send it — `_onHeartbeat()` still builds its fix through the sa
 as a movement sample, so the two are indistinguishable on the wire. **036 should not deploy
 ahead of that**, or gap classification falls back to displacement alone for the one case it
 was added to disambiguate.
+
+#### Algo v3 — client odometer is the headline (**BUILT**, migration 037, committed `e3fadaa` 2026-11-07; documented here 2026-12-04)
+
+Recorded after the fact, from the code — no inbox report ever announced it. For a session
+stamped `distance_algo_version >= 3` (`Engine::CLIENT_ODOMETER_ALGO`), the headline `distanceKm` is `work_sessions.client_distance_km`, written by
+`measuredDistanceKm` (§3.11). While that is `NULL` (no report yet, or an old client) the
+headline falls back to the fix-chain verified figure (`Engine::sessionHeadlineKm`).
+v3 derives the chain exactly like v2; only the headline source changes. The day headline for
+a day whose `dayAlgoVersion` (MIN across its sessions) is ≥ 3 is the **sum of the session
+headlines** (`Engine::liveDayDistanceKm` and the `buildDayRoute` path). Session
+objects gained **`clientDistanceKm: double|null`** (`Present::session`) — transparency only;
+consumers read `distanceKm`.
+
+#### Algo v4 — headline = max(client, verified); `isMocked`; `mockedFixCount` (**items 1–4 BUILT 2026-12-03 in-tree, NOT committed, NOT deployed; items 5–6 BUILT 2026-12-04 in-tree, NOT committed, NOT deployed**)
+
+**Additive and non-breaking.** No field removed, no type changed, no config change.
+
+Built (verified 2026-12-04): `Engine::DISTANCE_ALGO_VERSION = 4`,
+`Engine::sessionHeadlineKm`, `Engine::MOCKED_FIX_COUNT_SQL` selected by every session read
+(`TrackingController`, `RoutesController`, `DaysController` session queries),
+`Present::session` → `mockedFixCount` (`Present.php:216`). Mobile: `WorkSession` /
+`EmployeeDay` / `RouteTrack.mockedFixCount` and a "Fake GPS: N points" badge.
+
+1. **Headline distance.** For sessions stamped `distance_algo_version >= 4`, the session
+   headline `distanceKm` = **`max(clientDistanceKm, verifiedDistanceKm)`**.
+   - `verifiedDistanceKm` is the server's fix-chain figure **with mocked fixes excluded**.
+   - Reason: when the app is killed and restarts, the phone's odometer can miss distance that
+     the server's stored fixes still cover; the higher figure is the better one.
+   - **v1–v3 rows are never recalculated** (the existing `distance_algo_version` freeze).
+   - A `null` client figure still falls back to verified (as in v3).
+2. **Mocked fixes** (slot 7 / `isMocked`, §3.11) are stored and shown on the trace, but never
+   count toward any distance figure. As built, **in every algo version** they are dropped
+   before `chainDistance` (verified distance, GPS gap and coverage detection) and before
+   stop/visit derivation (`Engine::chainDistance`, `Engine::deriveStops`). Removing them first means a mocked
+   stretch between distant real fixes becomes a GPS gap: its distance goes to
+   `incompleteDistanceKm` and coverage drops. A spoofed dwell cannot become a stop or a
+   company visit. No historical figure moves: every pre-039 row has `is_mocked = 0`.
+3. **Additive response field `mockedFixCount: int`** on session objects — everywhere
+   `clientDistanceKm` / `verifiedDistanceKm` are presented today, which in code is
+   `Present::session` (reached via `GET /days` sessions,
+   `GET /routes?include=sessions` and the `/tracking/sessions` responses). The number of
+   mocked fixes stored for the session; **`0` for old rows** (not null). Admin clients use it
+   to flag fake-GPS use. `DaySummary` does not carry `clientDistanceKm` today and is not
+   specified to gain `mockedFixCount`.
+4. **Client behaviour, no wire change — odometer persistence.** The app saves its running
+   odometer state on the device and resumes it after a process restart, instead of
+   restarting from the server's last stored value. Device-only; `measuredDistanceKm`
+   semantics (absolute per-session km, server keeps the max) are unchanged.
+
+5. **Worked time excludes mocked fixes (user-approved 2026-12-04; BUILT 2026-12-04 in-tree,
+   NOT committed, NOT deployed — verified by docs-agent).**
+   User decision 2026-12-04: fake-GPS points stay visible on the route map, marked as fake,
+   but **never count as working time**. Mocked fixes are not evidence of work: the
+   evidence-bounded worked seconds — `Engine::sessionLastFixes` / `sessionWorkedSeconds`
+   (§3.16) and the day `worked_seconds` (`workedDuration`) — **ignore them, in every algo
+   version**. No historical figure moves, because every row before migration 039 has
+   `is_mocked = 0`. Built in `Engine::sessionLastFixes` (`AND f.is_mocked = 0`), so worked
+   time, the day rollup and `days:close` stamps are all bounded by the last REAL fix;
+   `tools/blast-radius-worked-seconds.sql` mirrors it. Road matching (`MapMatch`, off by
+   default) also skips mocked fixes. Suite `tests/tracking-mocked-trace.php`.
+   - **How this reads under §3.16's rule** (docs-agent note, not a redesign): worked time is
+     `started_at → last evidence`, and an interior span between two fixes counts in full. So
+     excluding mocked fixes from evidence trims a **trailing** mocked stretch (always on an
+     open session; on a closed one only when the tail past the last real fix exceeds
+     `offlineThresholdMinutes`), and a session with only mocked fixes contributes **0**. A
+     mocked stretch **between** real fixes, or **before** the first real fix, still sits inside
+     `[started_at, last real fix]` and still counts. Whether to deduct those is an open
+     proposal awaiting the user (board TODO, "Pending user decision 2026-12-04").
+6. **Unchanged by the 2026-12-04 decision:**
+   - mocked fixes still count in `pointCount` / `locationPoints` (raw stored count);
+   - they stay excluded from distance and stops (item 2);
+   - the live `lastFix` behaviour (`GET /days`, `GET /employees`, stream; offline status) is
+     **unchanged** (confirmed by web-agent 2026-12-04); a change is an open proposal awaiting
+     the user (board TODO);
+   - the route trace draws them, now flagged by `GET /routes` slot 7 (§3.7).
+   - Mobile admin route map: mocked points/segments drawn red dashed with hollow rings and a
+     legend entry **"Fake GPS"** (built 2026-12-04). Client-only, no wire change.
+
+Deployment: new sessions get v4 from the constant (now 4 in-tree); sessions already open at
+deploy keep their stamped version. Migration 039 must run with the code deploy (§3.11).
 
 #### Validation — clamp or 422, stated per rule
 
@@ -1245,6 +1428,13 @@ wire is already capable of the correct behaviour.
 
 **(3) BUILT 2026-11-06, NOT DEPLOYED — Phase 1 changes `worked_seconds` VALUES without
 changing the wire shape.**
+
+> **2026-12-04, built in-tree, not deployed:** mocked fixes (`is_mocked = 1`) are **not evidence**.
+> `sessionLastFixes` / `sessionWorkedSeconds` ignore them in every algo version — §3.12 v4
+> item 5. Line numbers below are the 2026-11-06 ones and have since moved; find the
+> functions by name. `CloseDaysCommand` also stamps from
+> `sessionLastFixes`, so auto-close `ended_at` and the stop/visit/closeout caps follow the
+> same rule.
 
 Implemented in `Engine::sessionWorkedSeconds()` (`api/support/Engine.php:852`), summed by
 `rollupDay()` (`:895-913`), with `CloseDaysCommand` stamping last evidence per session

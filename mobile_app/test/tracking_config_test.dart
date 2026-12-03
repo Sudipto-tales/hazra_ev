@@ -160,7 +160,7 @@ void main() {
       expect(decoded.syncIntervalSeconds,
           TrackingConfig.defaults.syncIntervalSeconds); // 300
       expect(decoded.distanceFilterMetres,
-          TrackingConfig.defaults.distanceFilterMetres); // 20
+          TrackingConfig.defaults.distanceFilterMetres); // 10
     });
   });
 

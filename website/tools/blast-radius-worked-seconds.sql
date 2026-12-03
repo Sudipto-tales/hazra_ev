@@ -43,6 +43,7 @@
 WITH last_fix AS (
     SELECT session_id, MAX(recorded_at) AS last_fix
       FROM location_fixes
+     WHERE is_mocked = 0   -- mocked fixes are never evidence (039), mirrors Engine::sessionLastFixes
      GROUP BY session_id
 ),
 evidence AS (
@@ -105,6 +106,7 @@ SELECT (SELECT COUNT(*) FROM evidence) AS days_examined,
 WITH last_fix AS (
     SELECT session_id, MAX(recorded_at) AS last_fix
       FROM location_fixes
+     WHERE is_mocked = 0   -- mocked fixes are never evidence (039), mirrors Engine::sessionLastFixes
      GROUP BY session_id
 ),
 evidence AS (
@@ -153,6 +155,7 @@ SELECT m.work_date,
 WITH last_fix AS (
     SELECT session_id, MAX(recorded_at) AS last_fix
       FROM location_fixes
+     WHERE is_mocked = 0   -- mocked fixes are never evidence (039), mirrors Engine::sessionLastFixes
      GROUP BY session_id
 ),
 evidence AS (

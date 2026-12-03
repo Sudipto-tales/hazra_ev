@@ -54,7 +54,7 @@ final class TrackingController extends V1Controller
         }
 
         $existing = db_fetch_one(
-            "SELECT * FROM work_sessions WHERE employee_id = ? AND client_id = ?",
+            "SELECT *, " . Engine::MOCKED_FIX_COUNT_SQL . " FROM work_sessions WHERE employee_id = ? AND client_id = ?",
             [Ctx::id(), $clientId],
         );
 
@@ -114,7 +114,10 @@ final class TrackingController extends V1Controller
         // The opening fix is a fix like any other and belongs in the chain.
         Engine::ingest($session, [$fix + ['recordedAt' => $startedAt]]);
 
-        Envelope::created(Present::session(db_fetch_one("SELECT * FROM work_sessions WHERE id = ?", [$id])));
+        Envelope::created(Present::session(db_fetch_one(
+            "SELECT *, " . Engine::MOCKED_FIX_COUNT_SQL . " FROM work_sessions WHERE id = ?",
+            [$id],
+        )));
     }
 
     /** PATCH /tracking/sessions/{id} — reason pause|end; both close the session. */
@@ -167,15 +170,19 @@ final class TrackingController extends V1Controller
 
         Engine::recompute(Ctx::id(), $session['work_date']);
 
-        Envelope::ok(Present::session(db_fetch_one("SELECT * FROM work_sessions WHERE id = ?", [$session['id']])));
+        Envelope::ok(Present::session(db_fetch_one(
+            "SELECT *, " . Engine::MOCKED_FIX_COUNT_SQL . " FROM work_sessions WHERE id = ?",
+            [$session['id']],
+        )));
     }
 
     /**
      * The only batched endpoint. Accepts up to config.syncBatchSize fixes.
      *
-     * `fixes` may be objects, or the flat [lat, lng, t, acc, spd, clientId]
-     * tuples the route payload uses — the tuple form carries the device id in
-     * the sixth slot, because the accepted/rejected response has to name them.
+     * `fixes` may be objects, or the flat
+     * [lat, lng, t, acc, spd, clientId, heading, isMocked] tuples — the tuple
+     * form carries the device id in the sixth slot, because the
+     * accepted/rejected response has to name them. Slots 6 and 7 are optional.
      */
     public function locations(): never
     {
@@ -606,16 +613,21 @@ final class TrackingController extends V1Controller
                 // of range to NULL — never to 0, which is due north.
                 'headingDeg' => $fix['headingDeg'] ?? $fix['heading'] ?? null,
                 'recordedAt' => $fix['recordedAt'] ?? null,
+                // Optional, absent/null = false (migration 039). Parsed by
+                // Engine::ingest, which also reads it off the raw open/close fix.
+                'isMocked'   => $fix['isMocked'] ?? null,
             ];
         }
 
-        // Tuple form: [lat, lng, t, acc, spd, clientId, heading].
-        //            0    1   2   3    4      5           6  <- 6 is new in v9
+        // Tuple form: [lat, lng, t, acc, spd, clientId, heading, isMocked].
+        //            0    1   2   3    4      5           6        7
+        //                                     6 is new in v9, 7 in algo v4 (039)
         //
-        // Slot 6 is a widening this parser tolerates by construction: the
-        // count >= 3 gate and the ?? defaults mean a SIX-slot tuple from an
-        // older client is still a complete, valid fix meaning exactly what it
-        // meant before. No version negotiation, and slot 6 is never required.
+        // Slots 6 and 7 are widenings this parser tolerates by construction:
+        // the count >= 3 gate and the ?? defaults mean a SIX- or SEVEN-slot
+        // tuple from an older client is still a complete, valid fix meaning
+        // exactly what it meant before — an absent or null slot 7 is a real
+        // (not mocked) fix. No version negotiation, neither slot is required.
         if (array_is_list($fix) && count($fix) >= 3) {
             return [
                 'id'         => (string) ($fix[5] ?? ''),
@@ -625,6 +637,7 @@ final class TrackingController extends V1Controller
                 'speedKmh'   => $fix[4] ?? 0,
                 'headingDeg' => $fix[6] ?? $fix['headingDeg'] ?? null,
                 'recordedAt' => is_numeric($fix[2]) ? gmdate(Wire::TS, (int) $fix[2]) : $fix[2],
+                'isMocked'   => $fix[7] ?? null,
             ];
         }
 

@@ -159,13 +159,17 @@ class SettingsPage extends StatelessWidget {
                       icon: Icons.logout_rounded,
                       title: 'Log out',
                       destructive: true,
-                      onTap: () => Navigator.of(context, rootNavigator: true)
-                          .pushAndRemoveUntil(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const RoleSelectPage(),
-                        ),
-                        (Route<dynamic> route) => false,
-                      ),
+                      onTap: () {
+                        // The persisted odometer does not outlive sign-out.
+                        scope.tracking.forgetOdometerOnSignOut();
+                        Navigator.of(context, rootNavigator: true)
+                            .pushAndRemoveUntil(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const RoleSelectPage(),
+                          ),
+                          (Route<dynamic> route) => false,
+                        );
+                      },
                     ),
                   ],
                 ),

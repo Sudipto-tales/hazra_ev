@@ -339,6 +339,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
           ),
         );
+        // Soft, once a day, and only when the battery exemption is missing.
+        await maybeShowBackgroundRunPrompt(
+          context,
+          AppScope.of(context).backgroundReliability,
+        );
       case StartDayOutcome.blocked:
         await showLocationBlockedDialog(
           context,

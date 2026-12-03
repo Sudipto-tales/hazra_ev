@@ -24,8 +24,9 @@ import 'route_tile_map.dart';
 ///
 /// Two renderers, one screen:
 ///
-/// * [RouteTileMap] — OpenStreetMap tiles with the trace snapped to real roads
-///   by OSRM. What an admin wants: streets, names, recognisable geography.
+/// * [RouteTileMap] — tile basemap with the raw GPS trace (road-matched only
+///   when the server sent a match or `SNAP_TO_ROADS=true`). What an admin
+///   wants: streets, names, recognisable geography.
 /// * [_RouteCanvas] — the original hand-painted grid plate. No network, no
 ///   third-party host. Still here because tiles can be unreachable (no signal,
 ///   OSM blocked on the customer's network) and a blank grey box is not an
@@ -193,7 +194,7 @@ class _RouteMapPageState extends State<RouteMapPage> {
         ),
       ),
       const SizedBox(height: Insets.md),
-      _Legend(accuracy: accuracy),
+      RouteMapLegend(accuracy: accuracy),
       if (_selectedId != null) ...<Widget>[
         const SizedBox(height: Insets.md),
         _SelectionCard(
@@ -251,6 +252,17 @@ class _RouteMapPageState extends State<RouteMapPage> {
           ),
         ],
       ),
+      if (track.mockedFixCount > 0) ...<Widget>[
+        const SizedBox(height: Insets.md),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: StatusBadge(
+            label: 'Fake GPS: ${track.mockedFixCount} points',
+            tone: BadgeTone.warning,
+            icon: Icons.gps_off_rounded,
+          ),
+        ),
+      ],
 
       // Text fallback: everything on the canvas is reachable without it.
       const SectionHeader(
@@ -484,42 +496,59 @@ class _CanvasButton extends StatelessWidget {
   }
 }
 
-class _Legend extends StatelessWidget {
-  const _Legend({required this.accuracy});
+/// The key under the route map. Public for its widget test only.
+///
+/// The "Fake GPS" entry appears only when the day actually has mocked fixes to
+/// draw ([RouteAccuracy.hasFake], route tuple slot 7) — a swatch for something
+/// that is not on the map is noise. The separate "Fake GPS: N points" badge
+/// below the stats keys on the server's `mockedFixCount` and is unaffected.
+class RouteMapLegend extends StatelessWidget {
+  const RouteMapLegend({super.key, required this.accuracy});
 
   final RouteAccuracy accuracy;
 
   @override
   Widget build(BuildContext context) {
+    final bool fake = accuracy.hasFake;
     return AppCard(
       padding: const EdgeInsets.all(Insets.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Wrap(
+          Wrap(
             spacing: Insets.lg,
             runSpacing: Insets.sm,
             children: <Widget>[
-              _LegendItem(color: AppColors.success, label: 'Start'),
-              _LegendItem(color: AppColors.primary, label: 'Visit'),
-              _LegendItem(color: AppColors.warning, label: 'Stop'),
-              _LegendItem(color: AppColors.danger, label: 'Long stop'),
-              _LegendItem(color: AppColors.textTertiary, label: 'Not synced'),
-              _LegendItem(color: AppColors.statusOffline, label: 'End'),
-              _LegendItem(
+              const _LegendItem(color: AppColors.success, label: 'Start'),
+              const _LegendItem(color: AppColors.primary, label: 'Visit'),
+              const _LegendItem(color: AppColors.warning, label: 'Stop'),
+              const _LegendItem(color: AppColors.danger, label: 'Long stop'),
+              const _LegendItem(color: AppColors.textTertiary, label: 'Not synced'),
+              const _LegendItem(color: AppColors.statusOffline, label: 'End'),
+              const _LegendItem(
                 color: AppColors.primary,
                 label: 'Rough GPS',
                 dotted: true,
               ),
+              if (fake)
+                const _LegendItem(
+                  key: ValueKey<String>('legend-fake-gps'),
+                  color: fakeGpsColor,
+                  label: 'Fake GPS',
+                  fake: true,
+                ),
             ],
           ),
           const SizedBox(height: Insets.sm),
           Text(
             'The route line changes colour per work session. A faint dashed '
-            'line is the raw GPS trace under the road-matched route. '
+            'line, when shown, is the raw GPS trace under a road-matched route. '
             'Dotted stretches and soft halos are fixes weaker than '
             '${accuracy.thresholdLabel} — the trail is still right about where '
-            'the employee was, just not about exactly where.',
+            'the employee was, just not about exactly where.'
+            '${fake ? ' Red dashes and hollow red rings are fake GPS: points '
+                'from a mock-location app. They are shown so you can see them, '
+                'but never count towards distance or working time.' : ''}',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -530,9 +559,11 @@ class _Legend extends StatelessWidget {
 
 class _LegendItem extends StatelessWidget {
   const _LegendItem({
+    super.key,
     required this.color,
     required this.label,
     this.dotted = false,
+    this.fake = false,
   });
 
   final Color color;
@@ -542,12 +573,38 @@ class _LegendItem extends StatelessWidget {
   /// about the stroke, not about a new colour.
   final bool dotted;
 
+  /// A short dash and a hollow ring — the fake-GPS stretch and fix markers.
+  final bool fake;
+
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (dotted)
+        if (fake)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 7,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                ),
+              ),
+              const SizedBox(width: 2.5),
+              Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color, width: 1.8),
+                ),
+              ),
+            ],
+          )
+        else if (dotted)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
