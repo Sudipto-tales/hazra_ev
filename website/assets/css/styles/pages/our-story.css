@@ -47,7 +47,7 @@ html[data-theme="light"] .story-hero__bg{
   pointer-events:none;
 }
 .story-hero__in{
-  position:relative;z-index:2;width:min(900px,92vw);margin:0 auto;
+  position:relative;z-index:2;width:min(900px, 92vw, 100%);margin:0 auto;
   padding:clamp(48px,7vw,80px) 26px;text-align:center;
 }
 .story-hero .eyebrow{color:rgba(255,255,255,.78);justify-content:center}

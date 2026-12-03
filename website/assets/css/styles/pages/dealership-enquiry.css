@@ -4,7 +4,7 @@
       border-top: 1px solid var(--hair-0);
     }
 
-    .form-section__in { width: min(700px, 93vw); margin: 0 auto; }
+    .form-section__in { width: min(700px, 93vw, 100%); margin: 0 auto; }
 
     .form {
       background: var(--surface-0);
@@ -115,5 +115,5 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition-duration: .01ms !important; }
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }

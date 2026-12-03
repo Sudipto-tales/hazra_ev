@@ -29,7 +29,7 @@
   --font-body:var(--sans); --font-display:var(--display);
   --r-sm:10px; --r-md:16px; --r-lg:24px; --r-xl:32px;
   --sh-1:0 1px 2px #15110e0f; --sh-2:0 8px 22px #15110e14; --sh-3:0 24px 60px #15110e1f;
-  --measure:min(var(--maxw),100vw);
+  --measure:min(var(--maxw),100%,100vw - 2*var(--gut)); /* never wider than its parent: 100vw + parent padding overflowed */
   --gutter:var(--gut);
   --tr-tight:-.01em;
   --brand-grad:linear-gradient(96deg,var(--flame),var(--orange));
@@ -262,3 +262,18 @@ body.hz-legacy input[type=checkbox],body.hz-legacy input[type=radio]{accent-colo
 /* page hero bands (page-chrome.css .page-hero and friends) */
 body.hz-legacy .page-hero,body.hz-legacy [class$="-hero"],body.hz-legacy [class*="-hero "],body.hz-legacy .hero{border-radius:0 0 32px 32px}
 .hz-foot__social a .hz-ext{width:13px;height:13px;margin-left:-4px;opacity:.6}
+
+/* ══════════ responsive hardening (audit 2026-12-03) ══════════ */
+/* Contain sideways overflow from tilted bands/ribbons. With html left
+   "visible", body's overflow-x propagates to the viewport and stops
+   clipping (iOS can then swipe sideways). Clipping html keeps body's
+   own clip in force; clip is not a scroll container, so sticky/pinned
+   sections keep working. */
+html{overflow-x:clip}
+
+/* touch targets on small screens */
+@media (max-width:800px){
+  .hz-foot li a{display:inline-block;padding:7px 0}
+  .hz-foot__base nav a{display:inline-block;padding:12px 0}
+  input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
+}

@@ -25,7 +25,7 @@ html[data-theme="light"] .bl-banner__bg{
   pointer-events:none;
 }
 .bl-banner__in{
-  position:relative;z-index:2;width:min(900px,92vw);margin:0 auto;
+  position:relative;z-index:2;width:min(900px, 92vw, 100%);margin:0 auto;
   padding:clamp(48px,7vw,80px) 26px;text-align:center;
 }
 .bl-banner .eyebrow{color:rgba(255,255,255,.78);justify-content:center}
