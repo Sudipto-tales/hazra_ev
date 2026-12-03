@@ -692,7 +692,7 @@ html[data-theme="dark"] .theme__moon{display:block !important}
 .reveal-pop.is-in{opacity:1;transform:none;transition:all .7s cubic-bezier(.18,.9,.32,1.28)}
 
 @media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition-duration:.01ms!important}
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .canvas,.reveal-up,.reveal-pop{opacity:1;transform:none}
 }
 

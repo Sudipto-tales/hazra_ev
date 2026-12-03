@@ -4,7 +4,7 @@
       border-top: 1px solid var(--hair-0);
     }
     .news__layout {
-      width: min(1180px, 96vw);
+      width: min(1180px, 96vw, 100%);
       margin-inline: auto;
       display: grid;
       grid-template-columns: minmax(0, 1fr) 280px;
@@ -260,5 +260,5 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition-duration: .01ms !important; }
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }

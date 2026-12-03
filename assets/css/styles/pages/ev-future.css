@@ -33,7 +33,7 @@
       z-index: 2;
       text-align: center;
       padding: 120px var(--gutter) 80px;
-      width: min(1100px, 94vw);
+      width: min(1100px, 94vw, 100%);
     }
     .fx-hero__eyebrow {
       font-family: var(--font-display);
@@ -136,7 +136,7 @@
       position: relative;
       z-index: 3;
       margin: -42px auto 0;
-      width: min(920px, 92vw);
+      width: min(920px, 92vw, 100%);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 1px;
@@ -177,7 +177,7 @@
       background: rgb(var(--chip-rgb) / .35);
     }
     .fx-section__in {
-      width: min(1100px, 94vw);
+      width: min(1100px, 94vw, 100%);
       margin-inline: auto;
     }
     .fx-section__head {

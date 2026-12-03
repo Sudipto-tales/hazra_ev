@@ -224,3 +224,6 @@ body.hz-legacy :is(.news-card__cat,.bl-cat,.dl-post__cat,.car-job__type,.story-g
   .hz-w>span{transform:none;transition:none}
   .hz-pre{opacity:1}
 }
+
+/* breadcrumb: bigger tap area without moving the text */
+.hz-crumb a{padding:10px 4px;margin:-10px -4px}

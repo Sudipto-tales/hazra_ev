@@ -1,6 +1,6 @@
 /* ── single post layout (aesthetic article + sticky rails) ── */
     .article-breadcrumb {
-      width: min(1280px, 96vw);
+      width: min(1280px, 96vw, 100%);
       margin: 0 auto 20px;
       display: flex;
       align-items: center;
@@ -30,7 +30,7 @@
       border-top: 1px solid var(--hair-0);
     }
     .post__layout {
-      width: min(1280px, 96vw);
+      width: min(1280px, 96vw, 100%);
       margin-inline: auto;
       display: grid;
       grid-template-columns: 220px minmax(0, 1fr) 260px;
@@ -394,5 +394,5 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition-duration: .01ms !important; }
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }

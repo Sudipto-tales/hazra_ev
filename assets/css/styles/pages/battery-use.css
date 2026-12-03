@@ -4,7 +4,7 @@
       border-top: 1px solid var(--hair-0);
     }
 
-    .guide__in { width: min(1000px, 93vw); margin: 0 auto; }
+    .guide__in { width: min(1000px, 93vw, 100%); margin: 0 auto; }
 
     .steps {
       display: flex; flex-direction: column;
@@ -86,5 +86,5 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition-duration: .01ms !important; }
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
