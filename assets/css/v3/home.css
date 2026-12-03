@@ -772,3 +772,55 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 /* finder: product art is a cut-out PNG */
 .res img{object-fit:contain;background:var(--paper-2);padding:10px}
 .find a.back{text-decoration:none}
+
+/* ══════════ responsive fixes (audit 2026-12-03) ══════════ */
+/* collection card: long spec text ("As per config…") stays readable */
+.pcard__specs div{min-width:0;overflow-wrap:anywhere;font-size:clamp(14px,1.3vw,18px);line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pcard__specs small{margin-top:4px}
+
+/* comparison table: label column sticks while the rest scrolls sideways */
+.cmpwrap{position:relative;-webkit-overflow-scrolling:touch}
+@media (max-width:900px){
+  .cmp{min-width:600px;grid-template-columns:150px 1fr 1fr 1fr}
+  .cmp__c{padding:14px 12px;font-size:14px}
+  .cmp__c[style*="grid-column:1;"]{position:sticky;left:0;z-index:2;background:var(--paper);box-shadow:8px 0 12px -10px #0004}
+}
+
+/* hero + band on tablets/phones: band no longer bites into the hero card */
+@media (max-width:800px){
+  .band{margin:14px 0 26px;transform:rotate(-2deg)}
+  .hero__ov{padding-bottom:40px}
+  .hero__facts{row-gap:12px}
+  .hero__facts small{font-size:11px}
+}
+
+/* highlight stack: no empty slab in the middle of each card */
+@media (max-width:800px){
+  .scard{min-height:0}
+  .scard__txt{gap:16px}
+  .scard__big{margin-top:8px}
+}
+
+/* finder: "30 seconds" tab sits above the kicker, not on it */
+@media (max-width:900px){
+  .find__box{padding-top:64px}
+}
+
+/* quick actions: long titles fit their tile */
+.qtile h3{overflow-wrap:anywhere}
+@media (max-width:1000px){.qtile h3{font-size:clamp(20px,5.6vw,28px)}}
+@media (max-width:420px){.qa__grid{grid-template-columns:1fr}.qtile{min-height:0;flex-direction:row;align-items:center;gap:16px;justify-content:flex-start}}
+
+/* journal rows: drop the thumbnail on small phones so titles get the width */
+@media (max-width:480px){
+  .brow{grid-template-columns:1fr 44px}
+  .brow .thumb{display:none}
+}
+
+/* seals: rotated stamp no longer touches the screen edge */
+@media (max-width:900px){.seal__disc{width:min(210px,90%)}}
+
+/* small-phone minimum text sizes */
+@media (max-width:800px){
+  .seal__core small,.dash__bot,.dash__mode i{font-size:11px}
+}

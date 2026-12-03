@@ -25,7 +25,7 @@
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='320' viewBox='0 0 1200 320' fill='none'%3E%3Cpath d='M0 260 L60 220 L120 240 L180 180 L240 210 L300 150 L360 190 L420 130 L480 170 L540 110 L600 160 L660 120 L720 180 L780 140 L840 200 L900 160 L960 220 L1020 180 L1080 240 L1140 200 L1200 260 L1200 320 L0 320 Z' fill='%237b2ff7' fill-opacity='0.05'/%3E%3C/svg%3E") bottom center / 100% auto no-repeat;
       pointer-events: none;
     }
-    .dl-hero__in { position: relative; z-index: 1; width: min(820px, 93vw); margin: 0 auto; }
+    .dl-hero__in { position: relative; z-index: 1; width: min(820px, 100%); margin: 0 auto; }
     .dl-hero__tag {
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 10.5px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
@@ -240,7 +240,7 @@
       .dl-fcard { flex: 0 0 85vw; }
     }
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition-duration: .01ms !important; }
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
     @keyframes reveal-up {
       from { opacity: 0; transform: translateY(24px); }

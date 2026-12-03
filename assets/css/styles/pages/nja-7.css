@@ -43,7 +43,7 @@
 
     .header__top {
       display: flex; align-items: center; justify-content: space-between;
-      width: min(1520px, 93vw); margin: 0 auto; padding: 0 26px;
+      width: min(1520px, 93vw, 100%); margin: 0 auto; padding: 0 26px;
     }
 
     .brand {
@@ -140,7 +140,7 @@
       border-top: 1px solid var(--hair-0);
     }
 
-    .value__in { width: min(1200px, 93vw); margin: 0 auto; }
+    .value__in { width: min(1200px, 93vw, 100%); margin: 0 auto; }
 
     .value__head {
       margin-bottom: clamp(50px, 6vw, 80px);
@@ -242,7 +242,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       * {
-        animation: none !important;
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
       }
     }
