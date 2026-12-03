@@ -85,6 +85,11 @@ class Wire {
 
   static bool boolean(Object? raw) => raw == true;
 
+  /// [boolean], plus the integer/string spellings a DB flag takes when it
+  /// reaches JSON without a cast. Only used where a false negative hides
+  /// something an admin must see (route tuple `isMocked`).
+  static bool _truthy(Object? raw) => raw == true || raw == 1 || raw == '1';
+
   static String str(Object? raw) => raw as String? ?? '';
 
   static String? strOrNull(Object? raw) {
@@ -142,7 +147,7 @@ class Wire {
 
   static TrackingConfig config(Map<String, dynamic> j) => TrackingConfig(
         locationIntervalSeconds: integer(j['locationIntervalSeconds']),
-        // version 8: server-driven; a v7 server omits it → local default (20).
+        // version 8: server-driven; a v7 server omits it → local default (10).
         distanceFilterMetres: integerOr(
           j['distanceFilterMetres'],
           TrackingConfig.defaults.distanceFilterMetres,
@@ -289,6 +294,8 @@ class Wire {
                 j['endReason'],
                 SessionEndReason.manual,
               ),
+        // Additive (§3.11 isMocked): absent on older servers, which is 0.
+        mockedFixCount: integer(j['mockedFixCount']),
       );
 
   static LocationLog? fixOrNull(Object? raw) {
@@ -791,7 +798,8 @@ class Wire {
             .toList(growable: false),
       );
 
-  /// `points` arrive as flat `[lat, lng, t, acc, spd, sessionIdx]` tuples —
+  /// `points` arrive as flat `[lat, lng, t, acc, spd, sessionIdx, heading,
+  /// isMocked]` tuples —
   /// roughly a 4x saving over objects on the largest payload in the system.
   /// `sessionIdx` is the session's 1-based `index`, so it is resolved back to
   /// the session id here; `RouteTrack.segments` groups on that id to keep a
@@ -832,6 +840,12 @@ class Wire {
           // still a complete fix and still means what it always meant, so
           // "absent" and "present but null" resolve the same way: unknown.
           headingDeg: tuple.length > 6 ? dblOrNull(tuple[6]) : null,
+          // Slot 7, additive (§3.7/§3.11): the OS flagged this fix as coming
+          // from a mock-location provider. Absent (a 6- or 7-element tuple
+          // from an older server) and `null` both mean false. The contract is
+          // a JSON bool; `1`/`"1"` are also read as true so an uncast tinyint
+          // can never silently hide fake GPS from the admin.
+          isMocked: tuple.length > 7 && _truthy(tuple[7]),
         ),
       );
     }

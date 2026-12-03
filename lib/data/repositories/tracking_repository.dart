@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../api/api_client.dart';
 import '../api/wire.dart';
 import '../models/models.dart';
@@ -207,7 +209,7 @@ class HttpTrackingRepository implements TrackingRepository {
       idempotencyKey: _batchKey(sessionId, fixes),
       body: <String, dynamic>{
         'sessionId': sessionId,
-        'fixes': fixes.map(_fixTuple).toList(growable: false),
+        'fixes': fixes.map(fixTuple).toList(growable: false),
         if (measuredDistanceKm != null) 'measuredDistanceKm': measuredDistanceKm,
       },
     );
@@ -259,19 +261,39 @@ class HttpTrackingRepository implements TrackingRepository {
         'accuracy': fix.accuracy,
         'speedKmh': fix.speedKmh,
         'recordedAt': fix.recordedAt.toUtc().toIso8601String(),
+        // Same rules as tuple slot 6: null is unknown, never 0 (north).
+        'headingDeg': _heading(fix.headingDeg),
+        // Always sent, so the object and tuple forms carry the same facts.
+        // Absent still means false server-side for older builds.
+        'isMocked': fix.isMocked,
       };
 
-  /// Flat `[lat, lng, t, acc, spd, clientId]` tuple — the same shape §3.7
-  /// delivers routes in, and roughly a 4x saving over objects on the highest
-  /// volume payload in the system. `t` is epoch **seconds**, UTC.
-  List<Object> _fixTuple(LocationLog fix) => <Object>[
+  /// Flat `[lat, lng, t, acc, spd, clientId, heading, isMocked]` tuple — the
+  /// same shape §3.7 delivers routes in, and roughly a 4x saving over objects
+  /// on the highest volume payload in the system. `t` is epoch **seconds**,
+  /// UTC. Slot 6 (heading) is always present, as null when unknown, because
+  /// slot 7 cannot be sent without it; slot 7 is always sent as a bool.
+  @visibleForTesting
+  List<Object?> fixTuple(LocationLog fix) => <Object?>[
         fix.latitude,
         fix.longitude,
         fix.recordedAt.toUtc().millisecondsSinceEpoch ~/ 1000,
         fix.accuracy,
         fix.speedKmh,
         fix.id,
+        _heading(fix.headingDeg),
+        fix.isMocked,
       ];
+
+  /// §3.11: accept `0 <= heading < 360`, everything else is unknown (null).
+  /// Also keeps a NaN out of `jsonEncode`, which would throw on it.
+  static double? _heading(double? h) =>
+      h != null && h.isFinite && h >= 0 && h < 360 ? h : null;
+
+  /// Object form of a fix, as sent on session open/close. Exposed for the
+  /// contract tests only.
+  @visibleForTesting
+  Map<String, dynamic> fixObject(LocationLog fix) => _fixObject(fix);
 
   /// Deterministic per batch, so a retry of the *same* batch replays the
   /// original response instead of being re-evaluated.

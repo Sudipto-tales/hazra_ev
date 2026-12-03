@@ -18,6 +18,7 @@ import '../../../widgets/states.dart';
 import '../employees/employee_detail_page.dart';
 import 'live_marker.dart';
 import 'live_team_map.dart';
+import 'route_accuracy.dart' show FakeGpsTrail;
 
 /// Where the whole field team is, right now.
 ///
@@ -43,9 +44,15 @@ import 'live_team_map.dart';
 /// freshness, not a claim of it.
 /// The two trail views fetched together: the 30-minute window per employee and
 /// the whole day per employee (grouped by session).
+///
+/// The two `fake…` maps are the mock-location parts of the same two views,
+/// drawn on top of the trails in red. An employee with no mocked fix in a view
+/// has no entry.
 typedef _Trails = ({
   Map<String, List<GeoPoint>> windows,
   Map<String, List<List<GeoPoint>>> full,
+  Map<String, FakeGpsTrail> fakeWindows,
+  Map<String, FakeGpsTrail> fakeFull,
 });
 
 class LiveTeamMapPage extends StatefulWidget {
@@ -76,6 +83,11 @@ class _LiveTeamMapPageState extends State<LiveTeamMapPage>
   /// 30-minute windows, and only *drawn* for the selected employee.
   Map<String, List<List<GeoPoint>>> _fullTrails =
       const <String, List<List<GeoPoint>>>{};
+
+  /// Mock-location stretches, per employee, for the 30-minute window and for
+  /// the whole day respectively. See [FakeGpsTrail].
+  Map<String, FakeGpsTrail> _fakeTrails = const <String, FakeGpsTrail>{};
+  Map<String, FakeGpsTrail> _fakeFullTrails = const <String, FakeGpsTrail>{};
   TrackingConfig _config = TrackingConfig.defaults;
   String? _selectedId;
 
@@ -159,6 +171,8 @@ class _LiveTeamMapPageState extends State<LiveTeamMapPage>
         _config = config;
         _trails = trails.windows;
         _fullTrails = trails.full;
+        _fakeTrails = trails.fakeWindows;
+        _fakeFullTrails = trails.fakeFull;
         _error = null;
         _loading = false;
       });
@@ -185,7 +199,7 @@ class _LiveTeamMapPageState extends State<LiveTeamMapPage>
     if (at != null &&
         DateTime.now().difference(at) < _trailInterval &&
         _trails.isNotEmpty) {
-      return (windows: _trails, full: _fullTrails);
+      return _cachedTrails;
     }
 
     try {
@@ -195,6 +209,8 @@ class _LiveTeamMapPageState extends State<LiveTeamMapPage>
       final Map<String, List<GeoPoint>> windows = <String, List<GeoPoint>>{};
       final Map<String, List<List<GeoPoint>>> full =
           <String, List<List<GeoPoint>>>{};
+      final Map<String, FakeGpsTrail> fakeWindows = <String, FakeGpsTrail>{};
+      final Map<String, FakeGpsTrail> fakeFull = <String, FakeGpsTrail>{};
 
       for (final RouteTrack track in tracks) {
         final List<GeoPoint> recent = <GeoPoint>[];
@@ -203,6 +219,22 @@ class _LiveTeamMapPageState extends State<LiveTeamMapPage>
           recent.add(GeoPoint(p.latitude, p.longitude));
         }
         if (recent.length >= 2) windows[track.employeeId] = recent;
+
+        // Fake GPS (route tuple slot 7) stays visible on the live map too,
+        // always from the raw fixes — a road match has no notion of which of
+        // its vertices were spoofed. Windowed per session so a stretch never
+        // chords across a break.
+        final List<List<LocationLog>> sessionFixes = track.segments;
+        final FakeGpsTrail fakeDay = FakeGpsTrail.fromSegments(sessionFixes);
+        if (!fakeDay.isEmpty) {
+          fakeFull[track.employeeId] = fakeDay;
+          final FakeGpsTrail fakeRecent = FakeGpsTrail.fromSegments(
+            sessionFixes.map((List<LocationLog> s) => s
+                .where((LocationLog p) => !p.recordedAt.isBefore(cutoff))
+                .toList(growable: false)),
+          );
+          if (!fakeRecent.isEmpty) fakeWindows[track.employeeId] = fakeRecent;
+        }
 
         // The whole day, per session, snapped where the server matched it and
         // raw where it did not — the same rule the historical route screen uses.
@@ -213,14 +245,26 @@ class _LiveTeamMapPageState extends State<LiveTeamMapPage>
       }
 
       _trailsAt = DateTime.now();
-      return (windows: windows, full: full);
+      return (
+        windows: windows,
+        full: full,
+        fakeWindows: fakeWindows,
+        fakeFull: fakeFull,
+      );
     } catch (e) {
       // A trail is context, not the answer. Losing it must never cost the
       // markers, which are the whole point of the screen.
       debugPrint('[live-map] trail load failed: $e');
-      return (windows: _trails, full: _fullTrails);
+      return _cachedTrails;
     }
   }
+
+  _Trails get _cachedTrails => (
+        windows: _trails,
+        full: _fullTrails,
+        fakeWindows: _fakeTrails,
+        fakeFull: _fakeFullTrails,
+      );
 
   /// One polyline per work session for [track]: the server's road-matched
   /// geometry when it is usable for that session, the raw trace otherwise.
@@ -363,6 +407,8 @@ class _LiveTeamMapPageState extends State<LiveTeamMapPage>
         clock: autoRefreshClock,
         trails: _trails,
         fullTrails: _fullTrails,
+        fakeTrails: _fakeTrails,
+        fakeFullTrails: _fakeFullTrails,
         selectedId: _selectedId,
         onSelect: _select,
       );

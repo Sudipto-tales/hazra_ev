@@ -6,13 +6,20 @@
 /// | Service | Default | Why it is only a default |
 /// | --- | --- | --- |
 /// | Tiles | Esri World Light/Dark Gray Base | free + no key, but native tiles stop at z16 |
-/// | Snapping | `router.project-osrm.org` | demo server, no SLA, rate limited |
+/// | Snapping | **off** — raw GPS trace | opt in with `SNAP_TO_ROADS=true`; host is then `OSRM_BASE_URL` (`router.project-osrm.org` demo: no SLA, rate limited) |
+///
+/// Device-side snapping is off by default: at 10 s sampling the raw trace
+/// already follows the roads closely enough to read, the public OSRM demo is
+/// not a host to point a fleet at, and distance never depends on snapping —
+/// the line is display only. A road match the server already cached and sent
+/// in the `/routes` payload is still drawn; this switch only governs the
+/// app's own OSRM calls.
 ///
 /// ```sh
 /// flutter run --dart-define=MAP_TILE_URL=https://tiles.internal/{z}/{x}/{y}.png
 /// flutter run --dart-define=CARTO_KEY=…             # Voyager / Dark Matter at z19
-/// flutter run --dart-define=OSRM_BASE_URL=https://osrm.internal
-/// flutter run --dart-define=SNAP_TO_ROADS=false   # raw GPS trace only
+/// flutter run --dart-define=SNAP_TO_ROADS=true    # opt in to device-side snapping
+/// flutter run --dart-define=SNAP_TO_ROADS=true --dart-define=OSRM_BASE_URL=https://osrm.internal
 /// flutter run --dart-define=OFFLINE_MAP=true      # force the painted fallback
 /// ```
 ///
@@ -192,7 +199,9 @@ class MapConfig {
   /// what it is.
   static const Duration liveMarkerMotion = Duration(milliseconds: 600);
 
-  /// Base URL of an OSRM instance, no trailing slash.
+  /// Base URL of an OSRM instance, no trailing slash. Only contacted when
+  /// [snapToRoads] is on; the public demo default has no SLA, so point this
+  /// at your own instance before opting in for real use.
   static const String osrmBaseUrl = String.fromEnvironment(
     'OSRM_BASE_URL',
     defaultValue: 'https://router.project-osrm.org',
@@ -205,10 +214,16 @@ class MapConfig {
     defaultValue: 'driving',
   );
 
-  /// Turn snapping off and the map draws the raw GPS trace, straight lines and
-  /// all. Useful when the OSRM host is down or the fleet is not on roads.
+  /// Device-side road snapping via OSRM. **Off by default**: the map draws the
+  /// raw GPS trace, with no network call and no "Snapping to roads…" wait.
+  ///
+  /// Why off: at 10 s sampling the raw trace is accurate enough to read, the
+  /// public OSRM demo host has no SLA and is rate limited, and no distance
+  /// figure ever depends on snapping — it only changes how the line looks.
+  /// Opt in with `--dart-define=SNAP_TO_ROADS=true` (ideally together with
+  /// `OSRM_BASE_URL` pointing at an instance you run).
   static const bool snapToRoads =
-      bool.fromEnvironment('SNAP_TO_ROADS', defaultValue: true);
+      bool.fromEnvironment('SNAP_TO_ROADS', defaultValue: false);
 
   /// Skips tiles entirely and renders the hand-painted plate. Set it for demos
   /// on a machine with no network, or when a customer bans third-party hosts.

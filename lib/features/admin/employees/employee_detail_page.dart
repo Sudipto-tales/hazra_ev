@@ -361,6 +361,17 @@ class _EmployeeDetailPageState extends State<EmployeeDetailPage>
           ),
         ],
       ),
+      if (day.mockedFixCount > 0) ...<Widget>[
+        const SizedBox(height: Insets.md),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: StatusBadge(
+            label: 'Fake GPS: ${day.mockedFixCount} points',
+            tone: BadgeTone.warning,
+            icon: Icons.gps_off_rounded,
+          ),
+        ),
+      ],
       const SizedBox(height: Insets.xl),
       SizedBox(
         height: Sizes.primaryActionHeight,

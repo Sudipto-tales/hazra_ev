@@ -401,7 +401,9 @@ class GeoLocationService implements LocationService {
   final Duration persistDebounce;
 
   /// Hard ceiling on the in-memory queue so a long offline stretch cannot grow
-  /// without bound. At the default 30 s interval this is ~41 hours of fixes.
+  /// without bound. At the default 10 s moving interval this is ~14 hours of
+  /// continuous movement (far longer once stationary stretches and the
+  /// distance filter thin it out).
   /// Overflow drops the oldest fix and is reported as `failed`, because a fix
   /// dropped here is a fix that will never reach the server.
   final int queueCapacity;
@@ -467,8 +469,9 @@ class GeoLocationService implements LocationService {
   /// [_transitionHoldWindow] before [_resubscribe] swaps the settings.
   Timer? _transitionTimer;
 
-  /// Current effective cadence mode. Moving: high accuracy, 60s. Stationary:
-  /// balanced accuracy, ~3 min. Starts moving each session.
+  /// Current effective cadence mode. Moving: high accuracy at the configured
+  /// interval (10 s default). Stationary: still high accuracy, interval x3
+  /// (30 s). Starts moving each session.
   bool _stationary = false;
 
   /// Target of the in-flight debounce, or null when no transition is pending.
@@ -484,7 +487,7 @@ class GeoLocationService implements LocationService {
   static const Duration _heartbeatInterval = Duration(minutes: 5);
   static const Duration _transitionHoldWindow = Duration(seconds: 90);
 
-  /// Stationary stretches the streamed interval by this factor (60s → ~3 min).
+  /// Stationary stretches the streamed interval by this factor (10 s → 30 s).
   static const int _stationaryIntervalFactor = 3;
 
   /// Until the on-disk queue has been read back, no write is allowed: a save
@@ -529,6 +532,12 @@ class GeoLocationService implements LocationService {
   /// session is open and the timer is therefore down.
   @visibleForTesting
   Duration get drainInterval => _drainInterval;
+
+  /// The position-stream settings for a cadence mode, exactly as [_subscribe]
+  /// builds them. Test seam: pins that stationary mode never trades accuracy.
+  @visibleForTesting
+  LocationSettings streamSettings({required bool stationary}) =>
+      _settings(stream: true, stationary: stationary);
 
   /// Times the drain timer has been armed. Test seam — see [_drainArmCount].
   @visibleForTesting
@@ -784,8 +793,8 @@ class GeoLocationService implements LocationService {
     // fix pays the cellular tail-energy cost over and over. The drain cadence is
     // server-tunable (config `syncIntervalSeconds`, default 300s) so an admin can
     // trade latency for battery without an app release; at the 300s default it
-    // rolls roughly five fixes (at a 60s cadence) into one request, cutting
-    // server calls ~10x with no loss of fidelity on the admin's live map.
+    // rolls roughly thirty fixes (at a 10 s moving cadence) into one request,
+    // with no loss of fidelity on the admin's live map.
     // Nothing is stranded: the queue still flushes early the moment it reaches
     // syncBatchSize, and stopTracking() force-flushes on session end. The server
     // clamps syncIntervalSeconds below the offline window, so no client-side
@@ -884,6 +893,20 @@ class GeoLocationService implements LocationService {
     final bool lowAccuracy = position.accuracy > config.minAccuracyMetres;
 
     final LocationLog fix = _toLog(position, sessionId, lowAccuracy: lowAccuracy);
+
+    // A mock-location fix (developer "mock location app", GPS spoofer) is
+    // queued so the record of it exists, but it is not evidence of where the
+    // employee was: it skips the jump filter, never becomes the jump/speed
+    // anchor (a spoofed point 50 km away would otherwise get every real fix
+    // after it rejected as a jump), and does not drive the cadence state
+    // machine. The controller keeps it off the odometer.
+    if (fix.isMocked) {
+      debugPrint('[location] mock-location fix queued, not measured');
+      _enqueue(fix);
+      if (!_fixes.isClosed) _fixes.add(fix);
+      _emitSync();
+      return;
+    }
 
     final LocationLog? previous = _lastAccepted;
     if (previous != null && _isImplausibleJump(previous, fix)) {
@@ -1014,8 +1037,9 @@ class GeoLocationService implements LocationService {
           _toLog(position, sessionId, lowAccuracy: lowAccuracy);
       // Deliberately bypasses the jump filter: this is a forced top-up, not a
       // movement sample, and after minutes of silence the implied speed is low
-      // anyway. It does not drive _evaluateMovement for the same reason.
-      _lastAccepted = fix;
+      // anyway. It does not drive _evaluateMovement for the same reason. A
+      // mocked top-up is queued but never becomes the anchor (see _onPosition).
+      if (!fix.isMocked) _lastAccepted = fix;
       _enqueue(fix);
       if (!_fixes.isClosed) _fixes.add(fix);
       _emitSync();
@@ -1071,6 +1095,9 @@ class GeoLocationService implements LocationService {
       // session start/end fix path), so the flag is always set off the same
       // rule the stream uses.
       lowAccuracy: lowAccuracy ?? position.accuracy > config.minAccuracyMetres,
+      // Android reports this per fix (`Location.isMock`); iOS 15+ reports
+      // simulated locations the same way. Never measured — see _onPosition.
+      isMocked: position.isMocked,
     );
   }
 
@@ -1099,21 +1126,25 @@ class GeoLocationService implements LocationService {
   /// Accuracy and cadence come from [TrackingConfig], the same source the mock
   /// reads, so changing the rule changes both implementations.
   ///
-  /// [stationary] selects the low-power variant: balanced-power accuracy and an
-  /// interval stretched by [_stationaryIntervalFactor] (60s → ~3 min). Moving
-  /// stays on high accuracy at the configured interval. The distance filter is
-  /// applied in both modes so a parked employee's radio can idle; on iOS, which
-  /// has no explicit interval, accuracy + distance filter are the only levers.
+  /// [stationary] selects the low-power variant, and the **only** saving it
+  /// makes is cadence: the interval is stretched by [_stationaryIntervalFactor]
+  /// (10 s → 30 s). Accuracy stays [LocationAccuracy.high] in both modes.
   ///
-  /// `LocationAccuracy.medium` is geolocator's balanced-power tier — it maps to
-  /// Android's `PRIORITY_BALANCED_POWER_ACCURACY` and the matching iOS accuracy.
+  /// It used to drop to `LocationAccuracy.medium` (Android's balanced-power
+  /// tier: cell/wifi, ~100 m). That made slow real movement uncountable — the
+  /// odometer step is `max(minStepMetres, accuracyStepFactor * accuracy)`, so a
+  /// 100 m fix needs 100 m of displacement before any of it books, and the
+  /// headline distance *is* this device's odometer. Never coarse GPS.
+  ///
+  /// The distance filter is applied in both modes so a parked employee's radio
+  /// can idle; on iOS, which has no explicit interval, accuracy + distance
+  /// filter are the only levers.
   LocationSettings _settings({
     Duration? timeLimit,
     required bool stream,
     bool stationary = false,
   }) {
-    final LocationAccuracy accuracy =
-        stationary ? LocationAccuracy.medium : LocationAccuracy.high;
+    const LocationAccuracy accuracy = LocationAccuracy.high;
     final int intervalSeconds = stationary
         ? config.locationIntervalSeconds * _stationaryIntervalFactor
         : config.locationIntervalSeconds;

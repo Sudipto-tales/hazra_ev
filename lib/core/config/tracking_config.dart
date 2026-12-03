@@ -2,8 +2,8 @@
 /// be driven by the backend (`GET /api/config`) without touching the UI.
 class TrackingConfig {
   const TrackingConfig({
-    this.locationIntervalSeconds = 60,
-    this.distanceFilterMetres = 20,
+    this.locationIntervalSeconds = 10,
+    this.distanceFilterMetres = 10,
     this.minStepMetres = 15,
     this.accuracyStepFactor = 1,
     this.minAccuracyMetres = 50,
@@ -12,7 +12,7 @@ class TrackingConfig {
     this.longStopThresholdMinutes = 45,
     this.movementSpeedThresholdKmh = 2,
     this.movementExitSpeedKmh = 3,
-    this.maxJumpKmh = 180,
+    this.maxJumpKmh = 100,
     this.offlineThresholdMinutes = 10,
     this.locationUnavailableThresholdMinutes = 15,
     this.syncBatchSize = 50,
@@ -21,14 +21,17 @@ class TrackingConfig {
     this.autoCloseAfterMinutes = 30,
   });
 
-  /// How often a GPS fix is captured while a session is active. 60s keeps the
-  /// field trail accurate while halving GPS wakeups versus the old 30s cadence.
+  /// How often a GPS fix is captured while a session is active (moving mode;
+  /// stationary stretches it x3). 10 s matches the server's materialised
+  /// default for new orgs: the headline distance is this device's own
+  /// odometer, so a sparse trail cuts corners and loses real kilometres.
+  /// Server-driven — an org row saved with an older 30/60 s value still wins.
   final int locationIntervalSeconds;
 
   /// Minimum metres the device must move before the OS emits another streamed
   /// fix. While the employee is parked this lets the GPS radio idle instead of
-  /// reporting the same spot every interval. A local default for now; like the
-  /// rest of this class it can later be driven by the backend.
+  /// reporting the same spot every interval. 10 m matches the server's
+  /// new-org default (fewer corners cut than the old 20 m). Server-driven.
   final int distanceFilterMetres;
 
   /// The server's **measurement** floor, mirrored so the device's live
@@ -74,7 +77,9 @@ class TrackingConfig {
   /// `docs/.inbox/` on why that was deliberately left alone.
   final double movementExitSpeedKmh;
 
-  /// Implied speed above this marks the point as an invalid GPS jump.
+  /// Implied speed above this marks the point as an invalid GPS jump. 100 km/h
+  /// by default: the fleet is electric two-wheelers that rarely pass 70, so
+  /// anything faster is a GPS teleport, not travel. Server-driven.
   final double maxJumpKmh;
 
   /// No fix uploaded for this long → status becomes Offline.

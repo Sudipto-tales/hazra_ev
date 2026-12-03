@@ -19,6 +19,7 @@ class RouteMapColors {
     required this.stroke,
     required this.glow,
     required this.rough,
+    required this.fake,
     required this.queued,
     required this.stop,
     required this.longStop,
@@ -51,6 +52,10 @@ class RouteMapColors {
       // and a red or amber would read as a fault. Dashed-and-faint says
       // "approximate" without saying "wrong".
       rough: route.withValues(alpha: dark ? 0.62 : 0.5),
+      // The one place red is used on the line itself: a mock-location fix is
+      // not approximate, it is not a reading at all, and the admin has to see
+      // that. Same hue on both renderers (see `fakeGpsColor`).
+      fake: fakeGpsColor,
       queued: AppColors.textTertiary,
       stop: AppColors.warning,
       longStop: AppColors.danger,
@@ -71,6 +76,9 @@ class RouteMapColors {
 
   /// Low-emphasis treatment for stretches the GPS was not confident about.
   final Color rough;
+
+  /// Stretches and fixes from a mock-location provider ([LocationLog.isMocked]).
+  final Color fake;
   final Color queued;
   final Color stop;
   final Color longStop;
@@ -102,6 +110,21 @@ class RouteMarker {
 }
 
 enum RouteMarkerKind { start, end, visit, stop }
+
+/// The fake-GPS hue, shared by the painted fallback, the tile map, the live
+/// team map and the route legend so the four never drift apart. It is the
+/// app's danger red: unlike a rough stretch (the route's own hue, held back),
+/// fake GPS *is* a fault, and should read as one.
+const Color fakeGpsColor = AppColors.danger;
+
+/// Dash rhythm for a fake stretch, in logical pixels: longer and tighter than
+/// the rough dash (5/4) so the two never read as the same treatment even
+/// before the colour does.
+const double kFakeDash = 7;
+const double kFakeGap = 4;
+
+/// Radius of the hollow ring drawn on every mocked fix, in logical pixels.
+const double kFakeFixRadius = 4.5;
 
 /// Cuts a polyline into `dash`-long pieces separated by `gap`-long holes,
 /// measured along the line rather than per vertex — so the dashes stay even
@@ -187,6 +210,7 @@ class RoutePainter extends CustomPainter {
     _paintGrid(canvas, size);
     _paintRoute(canvas);
     _paintChevrons(canvas);
+    _paintFakeFixes(canvas);
     _paintStops(canvas);
     _paintVisits(canvas);
     _paintCaps(canvas);
@@ -238,12 +262,17 @@ class RoutePainter extends CustomPainter {
       // they skip the glow and the full-weight line.
       final Path path = Path();
       final List<List<Offset>> rough = <List<Offset>>[];
+      final List<List<Offset>> fake = <List<Offset>>[];
 
       for (final AccuracyRun run in accuracy.runs(segment)) {
         final List<Offset> o = run.points
             .map(projection.projectPoint)
             .toList(growable: false);
         if (o.length < 2) continue;
+        if (run.fake) {
+          fake.add(o);
+          continue;
+        }
         if (run.rough) {
           rough.add(o);
           continue;
@@ -300,6 +329,22 @@ class RoutePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
       for (final List<Offset> run in rough) {
         _dashedPolyline(canvas, run, roughPaint, dash: _s(5), gap: _s(4));
+      }
+      // Fake over rough: red, a touch heavier, and dashed on a longer rhythm.
+      // Drawn last of the three so a fake stretch is never under a real one.
+      final Paint fakePaint = Paint()
+        ..color = colors.fake
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _s(2.8)
+        ..strokeCap = StrokeCap.butt;
+      for (final List<Offset> run in fake) {
+        _dashedPolyline(
+          canvas,
+          run,
+          fakePaint,
+          dash: _s(kFakeDash),
+          gap: _s(kFakeGap),
+        );
       }
 
       canvas.drawPath(
@@ -374,7 +419,8 @@ class RoutePainter extends CustomPainter {
 
     for (final List<LocationLog> segment in track.segments) {
       for (final AccuracyRun run in accuracy.runs(segment)) {
-        if (run.rough || run.points.length < 2) continue;
+        // Clean only: no confident chevron on a weak *or* a spoofed stretch.
+        if (!run.clean || run.points.length < 2) continue;
         final List<Offset> o =
             run.points.map(projection.projectPoint).toList(growable: false);
 
@@ -393,6 +439,24 @@ class RoutePainter extends CustomPainter {
           }
         }
       }
+    }
+  }
+
+  /// A hollow red ring on every mocked fix. The dashed line says "this
+  /// stretch is fake"; the rings say exactly which points were, which matters
+  /// when one spoofed fix sits between two real ones.
+  void _paintFakeFixes(Canvas canvas) {
+    if (!accuracy.hasFake) return;
+    final double r = _s(kFakeFixRadius);
+    final Paint fill = Paint()..color = colors.plate;
+    final Paint ring = Paint()
+      ..color = colors.fake
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _s(1.8);
+    for (final LocationLog p in accuracy.fakeFixes) {
+      final Offset o = projection.projectPoint(p);
+      canvas.drawCircle(o, r, fill);
+      canvas.drawCircle(o, r, ring);
     }
   }
 

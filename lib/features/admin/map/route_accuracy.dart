@@ -4,17 +4,131 @@ import '../../../core/config/tracking_config.dart';
 import '../../../core/utils/geo.dart';
 import '../../../data/models/models.dart';
 
-/// One contiguous stretch of a session's trace, all of it either rough or
-/// clean. Consecutive runs **share their boundary fix** so the drawn line stays
+/// What a stretch of trace is allowed to claim, in increasing order of doubt.
+///
+/// [fake] outranks [rough]: a mock-location fix is not a weak reading of where
+/// the employee was, it is no reading at all, so a stretch that is both is
+/// drawn as fake and never as merely approximate.
+enum TraceQuality { clean, rough, fake }
+
+/// One contiguous stretch of a session's trace, all of it one [TraceQuality].
+/// Consecutive runs **share their boundary fix** so the drawn line stays
 /// continuous — a solid run ends exactly where the dashed one starts, with no
 /// one-edge hole between them.
 class AccuracyRun {
-  const AccuracyRun({required this.points, required this.rough});
+  const AccuracyRun({required this.points, required this.quality});
 
   final List<LocationLog> points;
+  final TraceQuality quality;
 
   /// Draw this stretch as a data-quality hint rather than a confident trail.
-  final bool rough;
+  /// False on a [fake] run: fake takes precedence and has its own treatment.
+  bool get rough => quality == TraceQuality.rough;
+
+  /// Touches at least one mock-location fix ([LocationLog.isMocked]). Drawn
+  /// red and dashed, and never given direction arrows.
+  bool get fake => quality == TraceQuality.fake;
+
+  /// Neither rough nor fake: the only stretch that earns a solid line.
+  bool get clean => quality == TraceQuality.clean;
+}
+
+/// The mock-location part of a trace, in plain coordinates for the live team
+/// map (which works on [GeoPoint]s, not fixes).
+///
+/// [lines] are the fake stretches — every edge with a mocked endpoint, so the
+/// red dash reaches into and out of the spoofed points. [fixes] are the mocked
+/// fixes themselves, for the hollow markers; a neighbouring real fix is part of
+/// a line but never gets a marker.
+class FakeGpsTrail {
+  const FakeGpsTrail({required this.lines, required this.fixes});
+
+  static const FakeGpsTrail none =
+      FakeGpsTrail(lines: <List<GeoPoint>>[], fixes: <GeoPoint>[]);
+
+  /// Builds the trail from per-session [segments], oldest fix first. Sessions
+  /// stay separate so a stretch never chords across a break.
+  factory FakeGpsTrail.fromSegments(Iterable<List<LocationLog>> segments) {
+    final List<List<GeoPoint>> lines = <List<GeoPoint>>[];
+    final List<GeoPoint> fixes = <GeoPoint>[];
+
+    for (final List<LocationLog> segment in segments) {
+      for (final AccuracyRun run in classifyRuns(
+        segment,
+        isRough: (LocationLog _) => false,
+      )) {
+        if (!run.fake) continue;
+        lines.add(run.points
+            .map((LocationLog p) => GeoPoint(p.latitude, p.longitude))
+            .toList(growable: false));
+      }
+      for (final LocationLog p in segment) {
+        if (p.isMocked) fixes.add(GeoPoint(p.latitude, p.longitude));
+      }
+    }
+
+    return fixes.isEmpty
+        ? none
+        : FakeGpsTrail(
+            lines: List<List<GeoPoint>>.unmodifiable(lines),
+            fixes: List<GeoPoint>.unmodifiable(fixes),
+          );
+  }
+
+  final List<List<GeoPoint>> lines;
+  final List<GeoPoint> fixes;
+
+  bool get isEmpty => fixes.isEmpty;
+}
+
+/// Splits one session's trace into runs of equal [TraceQuality].
+///
+/// Classification is per **edge**, not per point: the line between a good fix
+/// and a doubtful one is itself doubtful, so it takes the worse of its two
+/// endpoints. An edge touching a mocked fix is [TraceQuality.fake] whatever
+/// the accuracy says; otherwise it is rough when either endpoint [isRough].
+///
+/// Top-level so the live map can classify without a [RouteAccuracy] (it has no
+/// threshold-driven rough treatment of its own).
+List<AccuracyRun> classifyRuns(
+  List<LocationLog> segment, {
+  required bool Function(LocationLog fix) isRough,
+}) {
+  TraceQuality pointQuality(LocationLog p) {
+    if (p.isMocked) return TraceQuality.fake;
+    return isRough(p) ? TraceQuality.rough : TraceQuality.clean;
+  }
+
+  TraceQuality edgeQuality(LocationLog a, LocationLog b) {
+    final TraceQuality qa = pointQuality(a);
+    final TraceQuality qb = pointQuality(b);
+    return qa.index >= qb.index ? qa : qb;
+  }
+
+  if (segment.isEmpty) return const <AccuracyRun>[];
+  if (segment.length == 1) {
+    return <AccuracyRun>[
+      AccuracyRun(points: segment, quality: pointQuality(segment.first)),
+    ];
+  }
+
+  final List<AccuracyRun> out = <AccuracyRun>[];
+  int start = 0;
+  TraceQuality current = edgeQuality(segment[0], segment[1]);
+
+  for (int i = 1; i < segment.length - 1; i++) {
+    final TraceQuality next = edgeQuality(segment[i], segment[i + 1]);
+    if (next == current) continue;
+    // `i + 1` as the exclusive end keeps the boundary fix in this run, and
+    // `start = i` repeats it in the next one — that overlap is what stops a
+    // visible gap appearing where the treatment changes.
+    out.add(AccuracyRun(points: segment.sublist(start, i + 1), quality: current));
+    start = i;
+    current = next;
+  }
+
+  out.add(AccuracyRun(points: segment.sublist(start), quality: current));
+  return out;
 }
 
 /// How much of a stop's (or visit's) dwell was recorded on a weak fix.
@@ -95,7 +209,11 @@ class RouteAccuracy {
   /// from the device's offline queue, where the device already did the
   /// comparison. Reading the flag *first* would freeze an old threshold into
   /// the UI, which is exactly what read-time classification exists to avoid.
+  ///
+  /// A mocked fix is never rough: fake takes precedence, so it is counted,
+  /// haloed and drawn as fake instead of as a weak-but-real reading.
   bool isRough(LocationLog fix) {
+    if (fix.isMocked) return false;
     if (fix.accuracy > 0) return fix.accuracy > thresholdMetres;
     return fix.lowAccuracy;
   }
@@ -114,39 +232,25 @@ class RouteAccuracy {
   /// Human label for the threshold being applied, e.g. `±50 m`.
   String get thresholdLabel => '±${thresholdMetres.round()} m';
 
-  /// Splits one session's trace into alternating clean and rough runs.
-  ///
-  /// Classification is per **edge**, not per point: the line between a good fix
-  /// and a weak one is itself uncertain, so it is drawn rough. An edge is rough
-  /// when either of its endpoints is.
-  List<AccuracyRun> runs(List<LocationLog> segment) {
-    if (segment.isEmpty) return const <AccuracyRun>[];
-    if (segment.length == 1) {
-      return <AccuracyRun>[
-        AccuracyRun(points: segment, rough: isRough(segment.first)),
-      ];
-    }
+  /// Whether this fix came from a mock-location provider. Read straight off
+  /// the fix (route tuple slot 7); there is no threshold to apply.
+  bool isFake(LocationLog fix) => fix.isMocked;
 
-    final List<AccuracyRun> out = <AccuracyRun>[];
-    int start = 0;
-    bool current = _edgeRough(segment[0], segment[1]);
+  List<LocationLog> get fakeFixes =>
+      track.points.where(isFake).toList(growable: false);
 
-    for (int i = 1; i < segment.length - 1; i++) {
-      final bool next = _edgeRough(segment[i], segment[i + 1]);
-      if (next == current) continue;
-      // `i + 1` as the exclusive end keeps the boundary fix in this run, and
-      // `start = i` repeats it in the next one — that overlap is what stops a
-      // visible gap appearing where the treatment changes.
-      out.add(AccuracyRun(points: segment.sublist(start, i + 1), rough: current));
-      start = i;
-      current = next;
-    }
+  int get fakeCount => track.points.where(isFake).length;
 
-    out.add(AccuracyRun(points: segment.sublist(start), rough: current));
-    return out;
-  }
+  /// True when any fix on the day is flagged fake — what the "Fake GPS"
+  /// legend entry and map pill key on. Independent of the server's
+  /// `mockedFixCount`, which a pre-slot-7 server can report with no flagged
+  /// points to draw.
+  bool get hasFake => track.points.any(isFake);
 
-  bool _edgeRough(LocationLog a, LocationLog b) => isRough(a) || isRough(b);
+  /// Splits one session's trace into runs of clean, rough and fake. See
+  /// [classifyRuns] for the per-edge rule and fake-over-rough precedence.
+  List<AccuracyRun> runs(List<LocationLog> segment) =>
+      classifyRuns(segment, isRough: isRough);
 
   /// Quality of the fixes behind a derived stop.
   StopAccuracy stop(StopRecord record) => _quality(

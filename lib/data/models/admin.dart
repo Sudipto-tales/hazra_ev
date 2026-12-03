@@ -315,6 +315,10 @@ class EmployeeDay {
 
   bool get isEmpty => sessions.isEmpty;
 
+  /// Mock-location fixes across the day's sessions (§3.11 `mockedFixCount`).
+  int get mockedFixCount =>
+      sessions.fold(0, (int n, WorkSession s) => n + s.mockedFixCount);
+
   /// Overlays the lock, which is the only part of the day that changes after
   /// the fact. Everything else arrives in one payload and stays put.
   EmployeeDay withLock({required DayState dayState, DayCloseout? closeout}) =>
@@ -547,6 +551,10 @@ class RouteTrack {
   final MatchedRoute? matched;
 
   bool get isEmpty => points.length < 2;
+
+  /// Mock-location fixes across the day's sessions (§3.11 `mockedFixCount`).
+  int get mockedFixCount =>
+      sessions.fold(0, (int n, WorkSession s) => n + s.mockedFixCount);
 
   LatLngBounds get bounds => LatLngBounds.of(points);
 

@@ -34,6 +34,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
 
+    <!-- Lets the app ask, in one system dialog, to be exempted from battery
+         optimisation (Doze / app standby) — the biggest cause of lost GPS on
+         the field team's Xiaomi / Vivo / Oppo / Realme / Samsung phones, and a
+         precondition for flutter_foreground_task to restart a killed service
+         on Android 12+. Requested via
+         FlutterForegroundTask.requestIgnoreBatteryOptimization() from the
+         Permissions page and the Start Day prompt. The app is distributed as
+         a sideloaded APK, so Play's restriction on this permission does not
+         apply; revisit before any Play Store listing. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+
     <application
         android:label="Hazra EV${appNameSuffix}"
         android:name="${applicationName}"

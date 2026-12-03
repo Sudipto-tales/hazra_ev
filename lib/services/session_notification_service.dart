@@ -10,6 +10,21 @@ enum SessionNotificationAction { pause, endDay }
 
 const String _kPauseButtonId = 'pause';
 const String _kEndDayButtonId = 'end_day';
+
+/// Main isolate → service isolate: "the tracker is alive". See
+/// [_SessionTaskHandler] for what the service does when these stop.
+const String _kAlivePing = 'tracker_alive';
+
+/// How often [SessionNotificationService.update] (called once a second) sends
+/// [_kAlivePing]. Every tick would work; every tenth is plenty.
+const int _kPingEveryNUpdates = 10;
+
+/// The service isolate checks for pings this often…
+const int _kWatchIntervalMs = 30000;
+
+/// …and treats the tracker as gone after this much silence. Three missed
+/// ping windows, so a briefly busy main isolate is never misread as dead.
+const Duration _kTrackerSilenceLimit = Duration(seconds: 90);
 const String _kChannelId = 'work_session';
 const int _kServiceId = 42;
 
@@ -95,11 +110,30 @@ class SessionNotificationService {
       ),
       foregroundTaskOptions: ForegroundTaskOptions(
         // The timer is pushed from the main isolate on the controller's own
-        // one-second clock, so the service isolate needs no repeat event.
-        eventAction: ForegroundTaskEventAction.nothing(),
-        autoRunOnBoot: false,
+        // one-second clock. The service isolate's only repeat job is the
+        // liveness watch in [_SessionTaskHandler.onRepeatEvent].
+        eventAction: ForegroundTaskEventAction.repeat(_kWatchIntervalMs),
+        // Resilience. GPS lives in the main isolate, so a service that comes
+        // back on its own cannot record by itself — but it can put an
+        // actionable "tap to resume" notification in front of the employee
+        // instead of silently losing the rest of the day. The plugin only
+        // auto-starts a service that was not stopped properly (i.e. a session
+        // was still open), so none of these fire after End Day / Pause.
+        //  * autoRunOnBoot: phone restarted mid-session.
+        //  * autoRunOnMyPackageReplaced: app self-updated mid-session.
+        //  * allowAutoRestart: process killed by the OEM battery manager; the
+        //    plugin re-raises the service ~5 s later (needs the battery
+        //    optimisation exemption on Android 12+ to be allowed to).
+        //  * stopWithTask false: swiping the app from Recents must not end the
+        //    service with it.
+        autoRunOnBoot: true,
+        autoRunOnMyPackageReplaced: true,
+        allowAutoRestart: true,
+        stopWithTask: false,
         allowWakeLock: true,
-        allowWifiLock: false,
+        // Uploads every few minutes with the screen off; without the lock
+        // some OEMs park the Wi-Fi radio and the batch silently waits.
+        allowWifiLock: true,
       ),
     );
   }
@@ -148,9 +182,19 @@ class SessionNotificationService {
     }
   }
 
+  int _updates = 0;
+
   /// Pushes the latest elapsed time into the live notification.
+  ///
+  /// Doubles as the tracker's heartbeat: every [_kPingEveryNUpdates] calls it
+  /// tells the service isolate the main isolate (and its GPS stream) is alive.
   Future<void> update(Duration elapsed) async {
     if (!_supported || !_running) return;
+    if (_updates++ % _kPingEveryNUpdates == 0) {
+      try {
+        FlutterForegroundTask.sendDataToTask(_kAlivePing);
+      } catch (_) {}
+    }
     try {
       await FlutterForegroundTask.updateService(
         notificationTitle: 'Work session running',
@@ -218,12 +262,63 @@ void startSessionNotificationCallback() {
   FlutterForegroundTask.setTaskHandler(_SessionTaskHandler());
 }
 
+/// Runs in the service isolate, which outlives the main (UI + GPS) isolate.
+///
+/// Watches the main isolate's alive pings. When they stop — the app was swiped
+/// from Recents, or the OEM killed the process and the plugin brought only the
+/// service back — the GPS stream is gone with it, and the notification's
+/// "your route is being recorded" would be a lie. So the notification is
+/// flipped to an honest "Tracking stopped — tap to resume": the tap opens the
+/// app, which reloads the open session from the server and resumes tracking
+/// (`TrackingController.load`), and its first update restores the normal
+/// notification.
 class _SessionTaskHandler extends TaskHandler {
-  @override
-  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {}
+  DateTime _lastAlive = DateTime.now();
+  bool _interrupted = false;
 
   @override
-  void onRepeatEvent(DateTime timestamp) {}
+  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
+    _lastAlive = timestamp;
+    // Started by the system means auto-restart, boot or app update: there is
+    // no main isolate tracking anything right now.
+    if (starter == TaskStarter.system) await _markInterrupted();
+  }
+
+  @override
+  void onRepeatEvent(DateTime timestamp) {
+    if (_interrupted) return;
+    if (timestamp.difference(_lastAlive) > _kTrackerSilenceLimit) {
+      unawaited(_markInterrupted());
+    }
+  }
+
+  @override
+  void onReceiveData(Object data) {
+    if (data != _kAlivePing) return;
+    _lastAlive = DateTime.now();
+    // The main isolate is back and its own per-second update already restores
+    // the normal notification; just stop treating it as interrupted.
+    _interrupted = false;
+  }
+
+  Future<void> _markInterrupted() async {
+    _interrupted = true;
+    try {
+      await FlutterForegroundTask.updateService(
+        notificationTitle: 'Tracking stopped',
+        notificationText: 'Tap to resume recording your route',
+        notificationIcon: const NotificationIcon(
+          metaDataName: _kNotificationIconMetaData,
+          backgroundColor: AppColors.primary,
+        ),
+        // Pause / End Day post to a main isolate that is not there.
+        notificationButtons: const <NotificationButton>[],
+      );
+    } catch (_) {}
+    // Best effort. Android 10+ usually blocks a background activity start,
+    // in which case the notification above is the way back.
+    FlutterForegroundTask.launchApp();
+  }
 
   @override
   Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {}

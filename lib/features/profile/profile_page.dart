@@ -300,6 +300,9 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
     );
     if (ok != true || !context.mounted) return;
+    // Queued fixes stay (see the dialog); the persisted odometer does not.
+    await AppScope.of(context).tracking.forgetOdometerOnSignOut();
+    if (!context.mounted) return;
     Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const RoleSelectPage()),
       (Route<dynamic> route) => false,

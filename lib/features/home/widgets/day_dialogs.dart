@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/dimens.dart';
 import '../../../data/models/models.dart';
+import '../../../services/background_reliability.dart';
+import '../../profile/permissions_page.dart';
 
 /// Blocking dialog when location is not usable. Used by both Start Day and
 /// End Day — the [note] is what differs between them.
@@ -173,6 +175,75 @@ Future<void> showDayLockedDialog(BuildContext context, DayState state) {
               minimumSize: const Size(120, Sizes.touchTarget),
             ),
             child: const Text('Got it'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Soft prompt after a successful Start Day: the phone may stop tracking to
+/// save battery. Never blocks the day — it is already running when this shows —
+/// and is asked at most once a day ([BackgroundReliability.shouldPromptOnStartDay]).
+Future<void> maybeShowBackgroundRunPrompt(
+  BuildContext context,
+  BackgroundReliability reliability,
+) async {
+  if (!await reliability.shouldPromptOnStartDay()) return;
+  final OemGuidance? oem = await reliability.oemGuidance();
+  if (!context.mounted) return;
+  await reliability.markPrompted();
+  if (!context.mounted) return;
+
+  await showDialog<void>(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        icon: const Icon(
+          Icons.battery_alert_rounded,
+          color: AppColors.warning,
+          size: 34,
+        ),
+        title: const Text('Keep tracking running', textAlign: TextAlign.center),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              'Your phone may pause tracking to save battery, and those '
+              'kilometres are lost. Allow Hazra EV to run in the background.',
+              textAlign: TextAlign.center,
+              style: Theme.of(dialogContext).textTheme.bodyMedium,
+            ),
+            if (oem != null) ...<Widget>[
+              const SizedBox(height: Insets.lg),
+              _Note(
+                text: '${oem.brand} phones also need Autostart / battery '
+                    'settings — see Profile › Permissions.',
+                tone: AppColors.info,
+              ),
+            ],
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Later'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await reliability.requestIgnoreBatteryOptimization();
+              if (oem != null && context.mounted) {
+                await Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const PermissionsPage(),
+                ));
+              }
+            },
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(130, Sizes.touchTarget),
+            ),
+            child: const Text('Allow'),
           ),
         ],
       );

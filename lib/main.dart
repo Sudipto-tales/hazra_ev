@@ -20,7 +20,9 @@ import 'data/repositories/mock_admin_repository.dart';
 import 'data/repositories/mock_employee_repository.dart';
 import 'data/repositories/tracking_repository.dart';
 import 'features/profile/app_info.dart';
+import 'services/background_reliability.dart';
 import 'services/location_service.dart';
+import 'services/odometer_store.dart';
 import 'services/session_notification_service.dart';
 import 'state/app_scope.dart';
 import 'state/notification_center.dart';
@@ -127,6 +129,9 @@ Future<void> main() async {
     locationService: locationService,
     trackingRepository: trackingRepository,
     sessionNotifications: ApiConfig.useMocks ? null : sessionNotifications,
+    // The open session's odometer survives the process being killed. Real GPS
+    // only, like the location queue it sits beside.
+    odometerStore: ApiConfig.useMocks ? null : SharedPrefsOdometerStore(),
   );
 
   // Notification buttons come back here on the main isolate: Pause stops the
@@ -182,6 +187,10 @@ Future<void> main() async {
       companies: companies,
       trackingRepository: trackingRepository,
       locationService: locationService,
+      // Real only against real GPS; the mock build never nags about battery.
+      backgroundReliability: ApiConfig.useMocks
+          ? const NoopBackgroundReliability()
+          : AndroidBackgroundReliability(),
       tracking: tracking,
       settings: settings,
       notifications: notifications,
