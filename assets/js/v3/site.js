@@ -136,5 +136,68 @@
     })();
   }
 
+  /* ── test ride: the one shared form (app/components/test-ride-form.php) ──
+     Home and every product page. Only a real 2xx counts as sent; anything else
+     shows the API's message and keeps what the visitor typed. submission_key
+     makes a retry after a timeout land on the same lead instead of a second one. */
+  const newKey = () => (crypto.randomUUID ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+  $$('[data-ride-form]').forEach(form => {
+    const msg = $('[data-ride-msg]', form);
+    const btn = $('button[type=submit]', form);
+    const say = (text, err) => { if (msg) { msg.textContent = text; msg.classList.toggle('is-err', !!err); } };
+    const mark = name => $$('input', form).forEach(i => {
+      if (name && i.name === name) i.setAttribute('aria-invalid', 'true');
+      else i.removeAttribute('aria-invalid');
+    });
+    let key = newKey();
+    form.addEventListener('input', e => { e.target.removeAttribute?.('aria-invalid'); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (btn?.disabled) return;
+      mark(null);
+      const bad = $$('input', form).find(i => !i.checkValidity());
+      if (bad) {
+        bad.setAttribute('aria-invalid', 'true'); bad.focus();
+        const label = bad.closest('label')?.querySelector('span')?.textContent || 'This field';
+        say(bad.validity.valueMissing ? `${label} is required.` : `Please enter a valid ${label.toLowerCase()}.`, true);
+        return;
+      }
+      const fd = new FormData(form);
+      const body = Object.fromEntries(fd);
+      body.type = 'test_drive';
+      body.phone = String(body.phone || '').replace(/[\s()-]+/g, '');
+      body.whatsapp_consent = fd.get('whatsapp_consent') === '1';
+      body.submission_key = key;
+      if (!body.source) body.source = body.product_id ? 'product_detail' : 'home';
+      if (btn) btn.disabled = true;
+      say('Sending your request…');
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body), signal: ctl.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.error) {
+          mark(data.error?.field);
+          throw new Error(data.error?.message || 'We could not send your request. Please try again.');
+        }
+        const first = String(body.name || '').trim().split(/\s+/)[0] || 'there';
+        say(`Thanks ${first}, your test-ride request is in. Our team will call you within one working day.`);
+        const keep = $$('input[type=hidden]', form).map(i => [i, i.value]);
+        form.reset(); keep.forEach(([i, v]) => { i.value = v; });
+        key = newKey();
+      } catch (err) {
+        say(err.name === 'AbortError'
+          ? 'That took too long. Please try again; your request will not be duplicated.'
+          : (err instanceof TypeError ? 'No connection. Please check your internet and try again.' : err.message), true);
+      } finally {
+        clearTimeout(timer);
+        if (btn) btn.disabled = false;
+      }
+    });
+  });
+
   window.lucide?.createIcons();
 })();

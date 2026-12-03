@@ -493,7 +493,7 @@ function makeSessionV3(string $id, string $date, int $seq): array {
     db_execute('INSERT INTO work_sessions (id, employee_id, client_id, work_date, seq, started_at, start_lat, start_lng, distance_algo_version)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [$id, 'employee', $id . '-client', $date, $seq, $date . 'T07:00:00Z', 22.5700, 88.3600,
-         Engine::DISTANCE_ALGO_VERSION]);
+         3]);   // pinned: this section is the v3 contract, frozen since v4 (039)
     return db_fetch_one('SELECT * FROM work_sessions WHERE id = ?', [$id]);
 }
 function addV3Fix(string $sessionId, array $point, float $accuracy, int $second): void {
@@ -504,7 +504,7 @@ function addV3Fix(string $sessionId, array $point, float $accuracy, int $second)
         [$sessionId, 'employee', 'fix-' . (++$fixSeq), $ts, $ts, $point[0], $point[1], $accuracy, 0, 'STREAM']);
 }
 
-check(Engine::DISTANCE_ALGO_VERSION === 3, 'A new session must be stamped v3 (the client odometer)');
+check(Engine::DISTANCE_ALGO_VERSION >= 3, 'The current algorithm must be at least v3 (the client odometer)');
 
 // A session whose every leg trips the gap gate: five fixes 1 km apart, 90 s
 // between them (>= the 60 s warning threshold), good accuracy. v2 verifies none

@@ -34,14 +34,75 @@ final class Geo
         return $seconds <= 0 ? 0.0 : $km / ($seconds / 3600);
     }
 
+    /** Route read tuple slot carrying `isMocked` (02 §3.7). */
+    public const MOCKED_SLOT = 7;
+
     /**
      * Douglas-Peucker over [lat, lng, ...] tuples, tolerance in metres.
      * A 1 000-point day comes out at roughly 150 points with no visible change
      * to the polyline. Extra tuple members ride along untouched.
+     *
+     * Mocked-aware: when any tuple carries a truthy slot 7 (`isMocked`), the
+     * trace is cut into runs of equal mocked-ness and each run is simplified on
+     * its own. Every run keeps its first and last point, so a fake-GPS stretch
+     * can never be thinned away — not even a single mocked fix lying on the
+     * straight line between two real ones — and the real/mocked seams stay
+     * exactly where they were. A trace with no mocked point (every pre-039
+     * day) takes the original single pass and is byte-identical.
      */
     public static function simplify(array $points, float $toleranceM): array
     {
         if ($toleranceM <= 0 || count($points) < 3) {
+            return $points;
+        }
+
+        $runs = self::mockedRuns($points);
+
+        if (count($runs) > 1) {
+            $out = [];
+            foreach ($runs as $run) {
+                array_push($out, ...self::simplifyRun($run, $toleranceM));
+            }
+            return $out;
+        }
+
+        return self::simplifyRun($points, $toleranceM);
+    }
+
+    /**
+     * Consecutive runs of tuples sharing the same slot-7 flag. Absent slot 7
+     * reads as false.
+     *
+     * @return list<list<array>>
+     */
+    private static function mockedRuns(array $points): array
+    {
+        $runs = [];
+        $current = [];
+        $flag = null;
+
+        foreach ($points as $point) {
+            $mocked = !empty($point[self::MOCKED_SLOT]);
+            if ($flag !== null && $mocked !== $flag) {
+                $runs[] = $current;
+                $current = [];
+            }
+            $current[] = $point;
+            $flag = $mocked;
+        }
+
+        if ($current) {
+            $runs[] = $current;
+        }
+
+        return $runs;
+    }
+
+    private static function simplifyRun(array $points, float $toleranceM): array
+    {
+        $points = array_values($points);
+
+        if (count($points) < 3) {
             return $points;
         }
 

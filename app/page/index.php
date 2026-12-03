@@ -899,28 +899,8 @@ $jCats = array_values(array_unique(array_column($journal, 'cat')));
   </div>
 </section>
 
-<!-- ══════════ BOOK A TEST RIDE ══════════ -->
-<section class="cta" id="test-ride">
-  <div class="wrap">
-    <div class="cta__box" data-anim="iris">
-      <div>
-        <div class="kicker" style="color:#ffffffcc;margin-bottom:18px"><b style="color:#fff">20</b> Book a test ride</div>
-        <h2>Check out the offers <span class="it">you need.</span></h2>
-        <p class="cta__note">Fifteen minutes on the seat answers more than any spec sheet.</p>
-        <p class="cta__offer"><b>Season offer</b> Free first service &middot; on&#8209;road support</p>
-      </div>
-      <form class="form" id="rideForm" novalidate>
-        <label class="fld"><span>Full name</span><input type="text" name="name" autocomplete="name" placeholder="Your name" required></label>
-        <label class="fld"><span>Mobile number</span><input type="tel" name="phone" inputmode="numeric" autocomplete="tel" pattern="[0-9]{10}" placeholder="10&#8209;digit number" required></label>
-        <label class="fld"><span>City</span><input type="text" name="city" autocomplete="address-level2" placeholder="Where you ride" required></label>
-        <label class="cb"><input type="checkbox" name="whatsapp_consent" value="1"> I agree to receive updates about this enquiry on WhatsApp.</label>
-        <button class="hbtn hbtn--ink" type="submit"><span>Submit lead</span> <i data-lucide="arrow-right"></i></button>
-        <small>By submitting, you agree to be contacted by Hazra EV or an authorised partner.</small>
-        <p class="form__ok" id="rideOk" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </div>
-</section>
+<!-- ══════════ BOOK A TEST RIDE — shared form, also on every product page ══════════ -->
+<?php App::render('test-ride-form', ['kicker' => 'Book a test ride', 'offer' => true]); ?>
 
 <!-- ══════════ FINAL CTA — scroll-scrubbed zoom ══════════ -->
 <section class="fin" id="final">

@@ -44,6 +44,10 @@ require_once __DIR__ . '/../database/migrations/036_universal_distance_engine.ph
 (new UniversalDistanceEngine($pdo))->up();
 require_once __DIR__ . '/../database/migrations/038_holiday_recurrence_binary_attendance.php';
 (new HolidayRecurrenceBinaryAttendance($pdo))->up();
+// 039 because rollupDay -> dayWorkedSeconds -> Engine::sessionLastFixes reads
+// location_fixes.is_mocked: mocked fixes are never worked-time evidence.
+require_once __DIR__ . '/../database/migrations/039_mocked_location_fixes.php';
+(new MockedLocationFixes($pdo))->up();
 (new AccountDeletionAdminNote($pdo))->up();
 (new AccountDeletionAdminNote($pdo))->up();
 $after = db_fetch_one("SELECT * FROM users WHERE id = 'untouched'");
