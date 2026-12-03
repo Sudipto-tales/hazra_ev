@@ -8,10 +8,12 @@ require_once __DIR__ . '/../support/V1Controller.php';
  * `subject=team` returns one element per employee, empty tracks included, so
  * the map legend can still list who did not work.
  *
- * Points are a flat [lat, lng, t, acc, spd, sessionIdx] tuple array rather than
- * objects — roughly a 4x size reduction on the largest payload in the system.
+ * Points are a flat [lat, lng, t, acc, spd, sessionIdx, heading, isMocked]
+ * tuple array rather than objects — roughly a 4x size reduction on the largest payload in the system.
  * `t` is epoch seconds. `simplify=` is metres of Douglas-Peucker tolerance:
- * send 8 for the overview and 0 when the user zooms in.
+ * send 8 for the overview and 0 when the user zooms in. Simplification never
+ * erases a mocked (fake-GPS) stretch: see Geo::simplify. Days cached before
+ * slot 7 existed carry 7-slot tuples; absent slot 7 means false.
  *
  * `matched` carries the road-matched geometry beside the raw trace — never
  * instead of it. Both are sent so the client can draw the raw fixes faint under
@@ -99,7 +101,8 @@ final class RoutesController extends V1Controller
             : $this->storedPoints($employeeId, $date, $simplify);
 
         $sessions = db_fetch_all(
-            "SELECT * FROM work_sessions WHERE employee_id = ? AND work_date = ? ORDER BY seq",
+            "SELECT *, " . Engine::MOCKED_FIX_COUNT_SQL . "
+               FROM work_sessions WHERE employee_id = ? AND work_date = ? ORDER BY seq",
             [$employeeId, $date],
         );
 
@@ -152,7 +155,25 @@ final class RoutesController extends V1Controller
             return ['tuples' => [], 'distanceKm' => 0.0];
         }
 
-        $tuples = Wire::json($row['polyline'], []);
+        // A route cached before slot 7 existed but AFTER 039 started storing
+        // mocked fixes would serve those fixes as real. Such a row is stale:
+        // rebuild it once, here, and read the fresh one. A pre-039 day has no
+        // mocked fix, so it costs one indexed EXISTS and is never rewritten.
+        if (self::lacksMockedSlot($row['polyline']) && self::dayHasMockedFix($employeeId, $date)) {
+            Engine::buildDayRoute($employeeId, $date);
+            $row = db_fetch_one(
+                "SELECT * FROM day_routes WHERE employee_id = ? AND work_date = ?",
+                [$employeeId, $date],
+            ) ?: $row;
+        }
+
+        // A day cached before slot 6 / slot 7 existed is padded to the full
+        // eight-slot tuple: an absent heading is null and an absent isMocked is
+        // false — exactly what they meant — so every track has one shape.
+        $tuples = array_map(
+            static fn(array $t): array => count($t) >= 8 ? $t : array_replace([null, null, null, null, null, null, null, false], $t),
+            Wire::json($row['polyline'], []),
+        );
 
         // The stored polyline is already simplified at ~8 m; a coarser request
         // thins it further, a finer one cannot recover points that are gone.
@@ -163,10 +184,29 @@ final class RoutesController extends V1Controller
         return ['tuples' => $tuples, 'distanceKm' => Wire::float($row['total_distance_km'])];
     }
 
+    /** True when a cached polyline's tuples predate slot 7 (`isMocked`). */
+    private static function lacksMockedSlot(?string $polyline): bool
+    {
+        $first = Wire::json($polyline, [])[0] ?? null;
+
+        return is_array($first) && count($first) < 8;
+    }
+
+    private static function dayHasMockedFix(string $employeeId, string $date): bool
+    {
+        return (bool) db_fetch_one(
+            "SELECT 1 FROM location_fixes f
+               JOIN work_sessions s ON s.id = f.session_id
+              WHERE s.employee_id = ? AND s.work_date = ? AND f.is_mocked = 1
+              LIMIT 1",
+            [$employeeId, $date],
+        );
+    }
+
     private function livePoints(string $employeeId, string $date, float $simplify): array
     {
         $rows = db_fetch_all(
-            "SELECT f.lat, f.lng, f.recorded_at, f.accuracy_m, f.speed_kmh, f.heading_deg, s.seq
+            "SELECT f.lat, f.lng, f.recorded_at, f.accuracy_m, f.speed_kmh, f.heading_deg, f.is_mocked, s.seq
                FROM location_fixes f
                JOIN work_sessions s ON s.id = f.session_id
               WHERE s.employee_id = ? AND s.work_date = ?
@@ -194,6 +234,9 @@ final class RoutesController extends V1Controller
                 // Slot 6 — heading (02 §3.7). Additive: a six-element tuple is
                 // still valid, and null means unknown, never due north.
                 ($row['heading_deg'] ?? null) === null ? null : round((float) $row['heading_deg'], 1),
+                // Slot 7 — isMocked (02 §3.7), additive bool. Slot 6 is always
+                // emitted alongside it (null when unknown).
+                (bool) (int) ($row['is_mocked'] ?? 0),
             ];
         }
 

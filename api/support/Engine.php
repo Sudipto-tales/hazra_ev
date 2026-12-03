@@ -26,21 +26,47 @@ final class Engine
      *     back to the v2 verified figure while no report has landed. The v2
      *     verified/incomplete/coverage numbers are still derived from the fix
      *     chain and kept as diagnostics — see `sessionHeadlineKm` and migration
-     *     037.
+     *     037. Frozen.
+     * 4 — max headline (migration 039, 02 §3.12 "Algo v4"). The headline is
+     *     `max(client_distance_km, verified)`:
+     *     after an app kill/restart the phone's odometer can miss distance the
+     *     stored fixes still cover, so neither figure alone is trusted to be
+     *     the larger one. A NULL odometer still falls back to verified.
+     *
+     * Mocked fixes (`location_fixes.is_mocked`, 039) are NOT a version rule:
+     * they are dropped before derivation in EVERY version (distance, gaps,
+     * stops). No fix stored before 039 can be mocked — the column is new and
+     * defaults to 0 — so no historical number moves, and a v3 session still
+     * open at deploy time, fed by the new app, cannot count fake points.
      *
      * The DERIVATION is still v1 or v2: v3 has no `chainDistance()` branch of
-     * its own (algo 3 derives exactly like v2). What v3 changes is which number
-     * becomes `distance_km`, and that lives in `sessionHeadlineKm`, not in
-     * `chainDistance`. Bumping this must never alter an existing branch, or a
-     * historical distance moves.
+     * its own (algo 3 derives exactly like v2), and v4 derives like v2 over the
+     * chain. What v3/v4 change about the headline
+     * lives in `sessionHeadlineKm`, not in `chainDistance`. Bumping this must
+     * never alter an existing branch, or a historical distance moves.
      */
-    public const DISTANCE_ALGO_VERSION = 3;
+    public const DISTANCE_ALGO_VERSION = 4;
 
     /**
      * The algorithm version at or above which the client odometer is the
      * headline distance. Below it, the headline is the fix-derived figure.
      */
     private const CLIENT_ODOMETER_ALGO = 3;
+
+    /**
+     * The algorithm version at or above which the headline is
+     * `max(client, verified)` rather than client-only (02 §3.12 "Algo v4").
+     */
+    private const MAX_HEADLINE_ALGO = 4;
+
+    /**
+     * Select-list fragment for `mockedFixCount` (02 §3.12 "Algo v4", additive). Append to
+     * `SELECT * FROM work_sessions ...` (unaliased) wherever a row is handed to
+     * `Present::session`. Rides the (session_id, recorded_at) index.
+     */
+    public const MOCKED_FIX_COUNT_SQL =
+        '(SELECT COUNT(*) FROM location_fixes mf
+           WHERE mf.session_id = work_sessions.id AND mf.is_mocked = 1) AS mocked_fix_count';
 
     /** How close a stop must be to a branch before it is promoted to a visit. */
     private const VISIT_MATCH_METRES = 150.0;
@@ -67,9 +93,12 @@ final class Engine
 
         usort($fixes, static fn(array $a, array $b) => strcmp((string) $a['recordedAt'], (string) $b['recordedAt']));
 
+        // A mocked fix is never the JUMP anchor: a spoofed position must not
+        // be what gets the next REAL fix rejected as a teleport.
         $previous = db_fetch_one(
             "SELECT lat, lng, recorded_at FROM location_fixes
-              WHERE session_id = ? ORDER BY recorded_at DESC LIMIT 1",
+              WHERE session_id = ? AND is_mocked = 0
+              ORDER BY recorded_at DESC LIMIT 1",
             [$session['id']],
         ) ?: null;
 
@@ -91,10 +120,18 @@ final class Engine
             $speed      = (float) ($fix['speedKmh'] ?? 0);
             $heading    = self::heading($fix['headingDeg'] ?? $fix['heading'] ?? null);
             $recordedAt = Wire::ts($fix['recordedAt'] ?? null) ?? $now;
+            $mocked     = self::mocked($fix['isMocked'] ?? null);
 
             // Accuracy is no longer a rejection reason — a low-accuracy fix is
             // stored like any other and flagged at read time (see docblock).
-            if ($previous !== null) {
+            //
+            // A mocked fix is never rejected by the JUMP gate: it is stored,
+            // flagged, as evidence of spoofing (mockedFixCount and the trace
+            // stay truthful), and a spoofed teleport is exactly the fix the
+            // gate would have hidden. It is excluded from every derivation in
+            // every algo version, so storing it moves no number. Non-mocked
+            // fixes keep the jump rejection unchanged.
+            if ($previous !== null && !$mocked) {
                 $km      = Geo::distanceKm((float) $previous['lat'], (float) $previous['lng'], $lat, $lng);
                 $seconds = Wire::seconds($previous['recorded_at'], $recordedAt);
 
@@ -107,9 +144,9 @@ final class Engine
             try {
                 db_execute(
                     "INSERT INTO location_fixes
-                        (session_id, employee_id, client_id, recorded_at, received_at, lat, lng, accuracy_m, speed_kmh, heading_deg)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    [$session['id'], $session['employee_id'], $clientId, $recordedAt, $now, $lat, $lng, $accuracy, $speed, $heading],
+                        (session_id, employee_id, client_id, recorded_at, received_at, lat, lng, accuracy_m, speed_kmh, heading_deg, is_mocked)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [$session['id'], $session['employee_id'], $clientId, $recordedAt, $now, $lat, $lng, $accuracy, $speed, $heading, $mocked ? 1 : 0],
                 );
             } catch (PDOException $error) {
                 // A failed insert is only settled when the exact id is already
@@ -129,7 +166,10 @@ final class Engine
             }
 
             $accepted[] = $clientId;
-            $previous = ['lat' => $lat, 'lng' => $lng, 'recorded_at' => $recordedAt];
+
+            if (!$mocked) {
+                $previous = ['lat' => $lat, 'lng' => $lng, 'recorded_at' => $recordedAt];
+            }
         }
 
         if ($accepted) {
@@ -139,6 +179,24 @@ final class Engine
         }
 
         return ['accepted' => $accepted, 'rejected' => $rejected];
+    }
+
+    /**
+     * The per-fix `isMocked` flag (tuple slot 7 / object key `isMocked`).
+     *
+     * Absent, null, false, 0, "" and anything unparseable all read as FALSE —
+     * a 6- or 7-slot tuple from an older app carries no flag and means a real
+     * fix, exactly as it always did. Only an unambiguous true (`true`, 1, "1",
+     * "true", "yes", "on") marks a fix mocked; a stray value never quietly
+     * strips distance from an honest session.
+     */
+    private static function mocked(mixed $value): bool
+    {
+        if ($value === null || !is_scalar($value)) {
+            return false;
+        }
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === true;
     }
 
     /**
@@ -186,9 +244,10 @@ final class Engine
         $algo = (int) ($session['distance_algo_version'] ?? 1);
 
         // recorded_at and source are selected for v2's gap classification;
-        // v1 ignores both, which is why it can stay byte-identical.
+        // v1 ignores both, which is why it can stay byte-identical. is_mocked
+        // lets chainDistance drop mocked fixes (every version; 039).
         $fixes = db_fetch_all(
-            "SELECT lat, lng, accuracy_m, recorded_at, source FROM location_fixes
+            "SELECT lat, lng, accuracy_m, recorded_at, source, is_mocked FROM location_fixes
               WHERE session_id = ? ORDER BY recorded_at, id",
             [$sessionId],
         );
@@ -343,6 +402,12 @@ final class Engine
      * never 0: falling back is what stops a v3 session reading 0 km between its
      * first fix and its first odometer report.
      *
+     * From v4 (migration 039) the headline is `max(client, verified)`, with
+     * verified already excluding mocked fixes. After an app kill/restart the
+     * phone's odometer can miss distance its stored fixes still cover, so the
+     * larger of the two honest figures wins. A NULL odometer still falls back
+     * to verified. v1–v3 keep their rules verbatim.
+     *
      * The caller passes the verified figure it has in hand rather than this
      * recomputing it, so there is exactly one chain pass per refresh.
      */
@@ -353,7 +418,9 @@ final class Engine
         if ($algo >= self::CLIENT_ODOMETER_ALGO) {
             $client = $session['client_distance_km'] ?? null;
             if ($client !== null && $client !== '') {
-                return (float) $client;
+                return $algo >= self::MAX_HEADLINE_ALGO
+                    ? max((float) $client, $verifiedKm)
+                    : (float) $client;
             }
         }
 
@@ -384,6 +451,11 @@ final class Engine
      */
     public static function chainDistance(array $fixes, int $algoVersion = self::DISTANCE_ALGO_VERSION): array
     {
+        // Every version, v1 included: a mocked fix never counts toward
+        // distance. Pre-039 rows are all is_mocked = 0, so this cannot move a
+        // historical figure; the version branches below stay byte-identical.
+        $fixes = self::withoutMocked($fixes);
+
         if ($algoVersion < 2) {
             return [
                 'verifiedKm'      => self::chainDistanceV1($fixes),
@@ -394,6 +466,25 @@ final class Engine
         }
 
         return self::chainDistanceV2($fixes);
+    }
+
+    /**
+     * The chain as if its mocked fixes were never received (039, all versions).
+     *
+     * Dropping them BEFORE v2 runs (rather than skipping them inside it) is
+     * what keeps the v2 branch byte-identical, and it gives gaps the right
+     * meaning for free: a mocked stretch is a stretch with no real evidence, so
+     * if the real fixes either side of it are far apart it classifies as a GPS
+     * gap — its straight line goes to incompleteKm and coverage drops — exactly
+     * as a tunnel would. A fix without the key (a caller that did not select
+     * it) is real.
+     */
+    private static function withoutMocked(array $fixes): array
+    {
+        return array_values(array_filter(
+            $fixes,
+            static fn(array $fix): bool => !(int) ($fix['is_mocked'] ?? 0),
+        ));
     }
 
     /**
@@ -528,18 +619,24 @@ final class Engine
     }
 
     /**
-     * One ordered fix chain per session of a day, oldest session first.
+     * One ordered fix chain per session of a day, oldest session first, with
+     * the session's own algorithm version.
      *
      * v2 measures a day session by session rather than as one chain; see
      * `buildDayRoute`. Sessions with no fixes are skipped — they contribute
      * neither distance nor tracked seconds.
      *
-     * @return array<int, array<int, array>>
+     * Each chain is measured at its session's own version. That cannot move an
+     * existing day: every session is at or above the day's MIN version, and
+     * v2, v3 and v4 derive identically (mocked fixes are dropped in all).
+     *
+     * @return array<int, array{algo: int, fixes: array<int, array>}>
      */
     private static function daySessionFixes(string $employeeId, string $workDate): array
     {
         $sessions = db_fetch_all(
-            "SELECT id FROM work_sessions WHERE employee_id = ? AND work_date = ? ORDER BY seq",
+            "SELECT id, distance_algo_version FROM work_sessions
+              WHERE employee_id = ? AND work_date = ? ORDER BY seq",
             [$employeeId, $workDate],
         );
 
@@ -547,13 +644,16 @@ final class Engine
 
         foreach ($sessions as $session) {
             $chain = db_fetch_all(
-                "SELECT lat, lng, accuracy_m, recorded_at, source FROM location_fixes
+                "SELECT lat, lng, accuracy_m, recorded_at, source, is_mocked FROM location_fixes
                   WHERE session_id = ? ORDER BY recorded_at, id",
                 [$session['id']],
             );
 
             if ($chain) {
-                $chains[] = $chain;
+                $chains[] = [
+                    'algo'  => (int) ($session['distance_algo_version'] ?? 1),
+                    'fixes' => $chain,
+                ];
             }
         }
 
@@ -664,9 +764,13 @@ final class Engine
         );
 
         foreach ($sessions as $session) {
+            // A mocked fix cannot form a stop (every version): a spoofed
+            // position parked on a customer's branch would otherwise be
+            // promoted to a company visit. Pre-039 fixes are all is_mocked = 0.
             $fixes = db_fetch_all(
                 "SELECT lat, lng, recorded_at FROM location_fixes
-                  WHERE session_id = ? ORDER BY recorded_at, id",
+                  WHERE session_id = ? AND is_mocked = 0
+                  ORDER BY recorded_at, id",
                 [$session['id']],
             );
 
@@ -892,6 +996,12 @@ final class Engine
      * same horizon; two definitions of "last evidence" would let a session's
      * stamped end disagree with the worked time derived from it.
      *
+     * Mocked fixes (`is_mocked = 1`, 039) are not evidence, in any algo
+     * version: a spoofed position proves nothing about work, so it can never
+     * extend the horizon. A session whose only fixes are mocked therefore has
+     * no entry here and works 0 seconds. Every row stored before 039 has
+     * is_mocked = 0, so no historical figure moves.
+     *
      * Lexicographic MAX over recorded_at, which is how the rest of the Engine
      * already orders fixes (`ORDER BY recorded_at, id` everywhere) — correct
      * for the single canonical UTC timestamp format every writer stores.
@@ -904,7 +1014,7 @@ final class Engine
             "SELECT f.session_id AS session_id, MAX(f.recorded_at) AS last_fix
                FROM location_fixes f
                JOIN work_sessions s ON s.id = f.session_id
-              WHERE s.employee_id = ? AND s.work_date = ?
+              WHERE s.employee_id = ? AND s.work_date = ? AND f.is_mocked = 0
               GROUP BY f.session_id",
             [$employeeId, $workDate],
         );
@@ -956,6 +1066,12 @@ final class Engine
      *
      * No fixes at all: 0, not the wall-clock span. A session with no evidence
      * whatsoever is not a session anyone can be paid for.
+     *
+     * "Fix" here means a REAL fix: $lastFixAt comes from sessionLastFixes(),
+     * which ignores mocked fixes in every algo version. A mocked tail is
+     * therefore a dark tail, and a session with only mocked fixes works 0.
+     * A mocked stretch BETWEEN two real fixes is interior and still counts,
+     * exactly like a dark interior gap — this rule bounds, it never subdivides.
      */
     private static function sessionWorkedSeconds(
         array $session,
@@ -1244,7 +1360,7 @@ final class Engine
     public static function buildDayRoute(string $employeeId, string $workDate): void
     {
         $rows = db_fetch_all(
-            "SELECT f.lat, f.lng, f.recorded_at, f.accuracy_m, f.speed_kmh, f.heading_deg, s.seq
+            "SELECT f.lat, f.lng, f.recorded_at, f.accuracy_m, f.speed_kmh, f.heading_deg, f.is_mocked, s.seq
                FROM location_fixes f
                JOIN work_sessions s ON s.id = f.session_id
               WHERE s.employee_id = ? AND s.work_date = ?
@@ -1290,8 +1406,13 @@ final class Engine
             $spanS      = 0;
             $goodS      = 0.0;
 
-            foreach (self::daySessionFixes($employeeId, $workDate) as $chain) {
-                $measured    = self::chainDistance($chain, $algo);
+            foreach (self::daySessionFixes($employeeId, $workDate) as ['algo' => $sessionAlgo, 'fixes' => $chain]) {
+                // Each session at its own version (never below the day's): see
+                // daySessionFixes.
+                $measured    = self::chainDistance($chain, max($algo, $sessionAlgo));
+                // Coverage seconds span the fixes that were MEASURED, so a
+                // mocked tail is not counted as tracked time.
+                $chain = self::withoutMocked($chain);
                 $verified   += $measured['verifiedKm'];
                 $incomplete += $measured['incompleteKm'];
 
@@ -1345,6 +1466,10 @@ final class Engine
                 // cached before v9 simply has no slot 6, which a consumer must
                 // read as the same thing as a present null.
                 ($row['heading_deg'] ?? null) === null ? null : round((float) $row['heading_deg'], 1),
+                // Slot 7 — isMocked (02 §3.7), additive. Mocked fixes are drawn
+                // (flagged) but never measured. A route cached before this has
+                // no slot 7, which reads as false — correct for any pre-039 fix.
+                (bool) (int) ($row['is_mocked'] ?? 0),
             ];
         }
 

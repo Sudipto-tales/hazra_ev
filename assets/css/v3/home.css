@@ -234,27 +234,14 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 .faq__q[aria-expanded="true"]+.faq__a{grid-template-rows:1fr}
 @media (max-width:900px){.faq__grid{grid-template-columns:1fr;gap:20px}}
 
-/* ══════════ cta + form ══════════ */
-/* ══════════ CTA ══════════ */
-.cta{padding:0 0 130px}
-.cta__box{border-radius:44px;overflow:hidden;position:relative;background:var(--flame);color:#fff;padding:clamp(40px,7vw,100px) clamp(20px,5vw,72px);display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;isolation:isolate}
-.cta__box::before{content:"";position:absolute;width:700px;height:700px;right:-200px;top:-260px;border-radius:50%;background:radial-gradient(circle,var(--orange),transparent 60%);animation:bob 6s ease-in-out infinite;z-index:-1}
-@keyframes bob{50%{transform:translateY(30px)}}
-.cta h2{font:400 clamp(48px,7vw,110px)/.9 var(--display);text-transform:uppercase}
 .type{white-space:nowrap;border-right:4px solid #fff;padding-right:6px;animation:caret 1s steps(1) infinite}
 @keyframes caret{50%{border-color:transparent}}
-.form{background:var(--paper);color:var(--ink);border-radius:28px;padding:26px;display:grid;gap:12px}
-.form input:not([type=radio]):not([type=checkbox]),.form select{width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--rule);background:var(--card);font:500 15px var(--sans);color:var(--ink)}
-.form input:focus,.form select:focus{outline:2px solid var(--flame);outline-offset:1px}
-.form .hbtn{justify-content:center}
-.form small{font-size:12px;color:var(--ink-2);text-align:center}
 .int{display:flex;gap:6px;flex-wrap:wrap}
 .int label{cursor:pointer;position:relative}
 .int input{position:absolute;opacity:0;width:1px;height:1px}
 .int span{display:inline-block;padding:9px 14px;border-radius:999px;border:1px solid var(--rule);font:600 12px var(--sans);transition:all .3s}
 .int input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .int input:focus-visible+span{outline:2px solid var(--flame)}
-@media (max-width:900px){.cta__box{grid-template-columns:1fr}}
 
 /* ══════════ line-up ledger ══════════ */
 /* ══════════ LINE-UP — spec ledger ══════════ */
@@ -742,17 +729,6 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 .ncard__img img{object-fit:cover}
 .ncard__img{background:color-mix(in srgb,var(--tint) 30%,#120f0d)}
 
-/* test ride: CTA box carries the live form */
-.cta__box h2 .it{color:#fff;opacity:.92}
-.cta__note{margin-top:22px;max-width:420px;opacity:.9;font-size:17px}
-.cta__offer{margin-top:18px;display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:999px;background:#ffffff26;border:1px solid #ffffff40;font-size:14px}
-.cta__offer b{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
-.fld{display:grid;gap:6px}
-.fld span{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.form .cb{font-size:13px}
-.form__ok{font-weight:600;color:var(--flame);text-align:center}
-.form__ok:empty{display:none}
-.form .hbtn[disabled]{opacity:.6;pointer-events:none}
 
 /* faq + journal */
 .faq__lead{margin-top:18px;color:var(--ink-2);max-width:360px}

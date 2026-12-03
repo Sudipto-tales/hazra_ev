@@ -93,7 +93,8 @@ final class DaysController extends V1Controller
             $payload['sessions'] = array_map(
                 [Present::class, 'session'],
                 db_fetch_all(
-                    "SELECT * FROM work_sessions WHERE employee_id = ? AND work_date = ? ORDER BY seq",
+                    "SELECT *, " . Engine::MOCKED_FIX_COUNT_SQL . "
+                       FROM work_sessions WHERE employee_id = ? AND work_date = ? ORDER BY seq",
                     [$employeeId, $date],
                 ),
             );

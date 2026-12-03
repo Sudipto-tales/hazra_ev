@@ -31,7 +31,7 @@
     if (!t) return;
     e.preventDefault();
     lenis ? lenis.scrollTo(t, { offset: -10 }) : t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-    if (hash === '#test-ride') setTimeout(() => $('#rideForm input')?.focus({ preventScroll: true }), 900);
+    if (hash === '#test-ride') setTimeout(() => $('[data-ride-form] input:not([type=hidden])')?.focus({ preventScroll: true }), 900);
   });
 
   /* ───────── intro (once per session) ───────── */
@@ -129,36 +129,7 @@
     b.setAttribute('aria-expanded', String(!open));
   });
 
-  /* ───────── test ride form — same endpoint + payload as before ───────── */
-  const form = $('#rideForm'), ok = $('#rideOk');
-  form?.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (!form.reportValidity()) return;
-    const fd = new FormData(form);
-    const btn = form.querySelector('button[type=submit]');
-    const body = {
-      type: 'test_ride',
-      whatsapp_consent: fd.get('whatsapp_consent') === '1',
-      name: fd.get('name'),
-      phone: fd.get('phone'),
-      city: fd.get('city'),
-    };
-    const nameStr = (fd.get('name') || '').toString().trim().split(' ')[0] || 'there';
-    const fallback = `Thanks ${nameStr} — a dealer will call you within one working day.`;
-    if (btn) btn.disabled = true;
-    try {
-      const base = document.querySelector('meta[name="app-base"]')?.content || '/';
-      const res = await fetch(base + 'api/v1/website/leads', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      ok.textContent = data.data?.message || data.message || fallback;
-    } catch (err) {
-      ok.textContent = fallback;
-    }
-    form.reset();
-    if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'Request sent ✓'; }
-  });
+  /* test ride form: handled by the shared [data-ride-form] code in site.js */
 
   /* ═════════ sections added to match html/index.html ═════════ */
 

@@ -11,13 +11,18 @@
     if (empty) empty.hidden = Boolean(page.querySelector('[data-feature-color]:not([hidden])'));
     const track = document.getElementById('featureTrack');
     if (track) track.scrollLeft = 0;
-    const form = document.getElementById('productTestRide');
+    /* keep the shared test-ride form (site.js) tied to the colour on screen */
+    const form = document.querySelector('#test-ride [data-ride-form]');
     if (form) {
-      form.elements.color_id.value = color?.id || '';
-      form.elements.color_name.value = color?.name || '';
+      if (form.elements.color_id) form.elements.color_id.value = color?.id || '';
+      if (form.elements.color_name) form.elements.color_name.value = color?.name || '';
+      const label = document.querySelector('#test-ride [data-ride-color-label]');
+      const model = form.elements.model?.value || '';
+      if (label) {
+        label.innerHTML = '<b>Model</b> ';
+        label.append(model + (color ? ' · ' + color.name + (color.in_stock === false ? ' (currently out of stock)' : '') : ''));
+      }
     }
-    const label = document.getElementById('bookingColorLabel');
-    if (label && color) label.textContent = 'Selected color: ' + color.name + (color.in_stock ? '' : ' (Currently out of stock)');
   };
   window.updateProductColorDetails(window.__PRODUCT_COLORS__?.[0]);
   if ('IntersectionObserver' in window) {
@@ -61,35 +66,5 @@
     const card = track.querySelector('.pd-feature:not([hidden])');
     if (card) track.scrollBy({left: Number(button.dataset.featureStep) * (card.offsetWidth + 18), behavior: reducedMotion ? 'instant' : 'smooth'});
   }));
-  const form = document.getElementById('productTestRide');
-  const status = document.getElementById('rideStatus');
-  let submissionKey = crypto.randomUUID();
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const button = form.querySelector('button[type="submit"]');
-    if (button.disabled) return;
-    button.disabled = true;
-    status.textContent = 'Sending your request...';
-    const abortController = new AbortController();
-    const timeout = setTimeout(() => abortController.abort(), 20000);
-    try {
-      const payload = Object.fromEntries(new FormData(form));
-      payload.whatsapp_consent = payload.whatsapp_consent === '1';
-      payload.submission_key = submissionKey;
-      const response = await fetch(form.action, {
-        method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify(payload), signal: abortController.signal
-      });
-      const result = await response.json();
-      if (!response.ok || result.ok === false || result.success === false || result.error) throw new Error(result.error?.message || 'We could not send your request. Please try again.');
-      status.textContent = 'Thank you! Our team will contact you to arrange your test ride.';
-      form.reset();
-      submissionKey = crypto.randomUUID();
-      const color = window.__PRODUCT_COLORS__?.[typeof currentColorIndex === 'number' ? currentColorIndex : 0];
-      window.updateProductColorDetails(color);
-    } catch (error) {
-      status.textContent = error.name === 'AbortError' ? 'The request took too long. Please try again; your request will not be duplicated.' : error.message;
-    } finally { clearTimeout(timeout); button.disabled = false; }
-  });
+  /* test-ride submit: handled by the shared [data-ride-form] code in assets/js/v3/site.js */
 })();

@@ -280,3 +280,39 @@ html{overflow-x:clip}
   .hz-foot__base nav a{display:inline-block;padding:12px 0}
   input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
 }
+
+/* ── test ride: the one shared form (app/components/test-ride-form.php) ──
+   Home + every product page. Lives here, not in home.css, so it renders the
+   same on legacy-CSS pages. */
+.hz-ride{padding:clamp(48px,7vw,100px) 0 clamp(64px,9vw,130px);font-family:var(--sans)}
+.hz-ride__in{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut)}
+.hz-ride__box{border-radius:clamp(28px,3.4vw,44px);overflow:hidden;position:relative;background:var(--flame);color:#fff;padding:clamp(28px,7vw,100px) clamp(18px,5vw,72px);display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,4vw,40px);align-items:center;isolation:isolate}
+.hz-ride__box::before{content:"";position:absolute;width:700px;height:700px;right:-200px;top:-260px;border-radius:50%;background:radial-gradient(circle,var(--orange),transparent 60%);animation:hz-ride-bob 6s ease-in-out infinite;z-index:-1;pointer-events:none}
+@keyframes hz-ride-bob{50%{transform:translateY(30px)}}
+.hz-ride__kicker{color:#ffffffcc;margin-bottom:18px}
+.hz-ride__kicker b{color:#fff}
+.hz-ride .hz-ride__box h2{margin:0;color:#fff;font:400 clamp(44px,7vw,110px)/.9 var(--display);text-transform:uppercase;letter-spacing:0}
+.hz-ride .hz-ride__box h2 .it{color:#fff;opacity:.92}
+.hz-ride .hz-ride__note{margin:22px 0 0;max-width:420px;opacity:.9;font-size:17px;line-height:1.5;color:#fff}
+.hz-ride .hz-ride__pill{margin:18px 0 0;display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:999px;background:#ffffff26;border:1px solid #ffffff40;font-size:14px;color:#fff}
+.hz-ride__pill b{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.hz-ride__form{background:var(--paper);color:var(--ink);border-radius:28px;padding:clamp(18px,2.4vw,26px);display:grid;gap:12px;margin:0;box-shadow:none}
+.hz-ride__fld{display:grid;gap:6px;margin:0}
+.hz-ride__fld span{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.hz-ride__fld input{width:100%;box-sizing:border-box;margin:0;padding:15px 16px;border-radius:14px;border:1px solid var(--rule);background:var(--card);font:500 15px var(--sans);color:var(--ink);box-shadow:none;height:auto}
+.hz-ride__fld input::placeholder{color:var(--ink-2);opacity:.7}
+.hz-ride__fld input:focus{outline:2px solid var(--flame);outline-offset:1px}
+.hz-ride__fld input[aria-invalid="true"]{border-color:var(--flame);background:color-mix(in srgb,var(--flame) 6%,var(--card))}
+.hz-ride__cb{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:13px;line-height:1.4;color:var(--ink-2);cursor:pointer}
+.hz-ride__cb input{flex:none;accent-color:var(--flame);width:18px;height:18px;margin:1px 0 0;padding:0}
+.hz-ride .hz-ride__form .hbtn{justify-content:center;width:100%}
+/* beat legacy page rules (body.hz-legacy … main button) so the button matches on every page */
+.hz-ride .hz-ride__form .hbtn.hbtn--ink{background:var(--ink);background-color:var(--ink);color:var(--paper)}
+.hz-ride .hz-ride__form .hbtn.hbtn--ink:hover{color:#fff}
+.hz-ride__form .hbtn[disabled]{opacity:.6;pointer-events:none}
+.hz-ride .hz-ride__form small{font-size:12px;color:var(--ink-2);text-align:center}
+.hz-ride .hz-ride__msg{margin:0;font-weight:600;text-align:center;color:var(--ink)}
+.hz-ride__msg:empty{display:none}
+.hz-ride__msg.is-err{color:var(--flame)}
+@media (max-width:900px){.hz-ride__box{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.hz-ride__box::before{animation:none}}

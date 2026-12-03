@@ -209,6 +209,11 @@ final class Present
             // predates v3. A consumer reads `distanceKm` for the headline — this
             // is for transparency, not a second number to show.
             'clientDistanceKm'      => self::nullableFloat($r['client_distance_km'] ?? null),
+            // Mock-location fixes stored for this session (039), additive.
+            // They are kept as evidence and excluded from every v4 derivation.
+            // 0 for a session that has none, and for every pre-039 row. The
+            // caller selects it with Engine::MOCKED_FIX_COUNT_SQL.
+            'mockedFixCount'        => Wire::int($r['mocked_fix_count'] ?? 0),
         ];
     }
 

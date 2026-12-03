@@ -314,19 +314,15 @@ if ($cinematicLink === '#features' && (!$pageContent['show_features'] || !$featu
     </div>
   </section>
   <?php endif; ?>
-  <section class="pd-booking pd-container" id="test-ride" data-reveal>
-    <div><span class="pd-kicker"><?= $copy('booking_kicker') ?></span><h2><?= nl2br($copy('booking_title')) ?></h2><p><?= $copy('booking_description') ?></p></div>
-    <p class="pd-booking-color" id="bookingColorLabel"><?= $activeColor ? 'Selected color: ' . e($activeColor['name']) : 'Your selected model: ' . e($product['name']) ?></p>
-    <form id="productTestRide" action="<?= e(base_url('api/v1/website/leads')) ?>" method="post">
-      <input type="hidden" name="type" value="test_drive"><input type="hidden" name="product_id" value="<?= e($product['id']) ?>"><input type="hidden" name="model" value="<?= e($product['name']) ?>"><input type="hidden" name="source" value="product_detail">
-      <input type="hidden" name="color_id" value="<?= e($activeColor['id'] ?? '') ?>"><input type="hidden" name="color_name" value="<?= e($activeColor['name'] ?? '') ?>">
-      <label>Full name<input name="name" autocomplete="name" placeholder="Your name" required maxlength="120"></label>
-      <label>Phone number<input name="phone" type="tel" autocomplete="tel" placeholder="Your mobile number" required pattern="\+?[0-9]{10,15}" maxlength="16"></label>
-      <label>City / State<input name="city" autocomplete="address-level2" placeholder="Where you ride" required maxlength="120"></label>
-      <button class="pd-button" type="submit"><?= $copy('primary_cta') ?> <span>&#8599;</span></button><p id="rideStatus" role="status" aria-live="polite"></p>
-    <label style="display:block;margin:12px 0"><input type="checkbox" name="whatsapp_consent" value="1"> I agree to receive updates about this enquiry on WhatsApp.</label>
-</form>
-  </section>
+  <?php /* shared test-ride form (also on home) — tied to this model + selected colour */
+  $rideText = static fn($key) => ProductContent::text($pageContent, $key, $product);
+  App::render('test-ride-form', [
+      'product' => ['id' => $product['id'], 'name' => $product['name']],
+      'color'   => $activeColor ? ['id' => $activeColor['id'], 'name' => $activeColor['name']] : null,
+      'kicker'  => $rideText('booking_kicker'),
+      'title'   => $rideText('booking_title'),
+      'note'    => $rideText('booking_description'),
+  ]); ?>
 </main>
 <script src="<?= e(base_url('assets/js/product-detail.js?v=' . filemtime(__BASEDIR__ . '/assets/js/product-detail.js'))) ?>" defer></script>
 
