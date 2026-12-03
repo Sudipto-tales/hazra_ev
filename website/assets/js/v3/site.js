@@ -31,6 +31,9 @@
   const nav = $('#hzNav');
   const burger = $('#hzBurger');
   const grps = $$('.hz-grp');
+  /* the mobile drawer scrolls itself: keep Lenis (home page smooth-scroll) from
+     hijacking wheel/touch over it, or opened submenus can't be scrolled into view */
+  $('#hzLinks')?.setAttribute('data-lenis-prevent', '');
   const openGrp = (g, on) => { g.classList.toggle('open', on); $('button', g)?.setAttribute('aria-expanded', String(on)); };
   const closeGrps = except => grps.forEach(g => g !== except && openGrp(g, false));
   const setMenu = on => {
