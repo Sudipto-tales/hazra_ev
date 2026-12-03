@@ -129,7 +129,10 @@ html.lenis,html.lenis body{height:auto}
 .hz-ring.hov{width:60px;height:60px;border-color:var(--flame)}
 
 /* ══════════ HEADER ══════════ */
-.hz-nav{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:transform .4s var(--ease),background .3s,border-color .3s;font-family:var(--sans)}
+.hz-nav{position:sticky;top:0;z-index:100;border-bottom:1px solid transparent;transition:transform .4s var(--ease),background .3s,border-color .3s;font-family:var(--sans)}
+/* blur lives on a pseudo-element: backdrop-filter on .hz-nav itself would make it the
+   containing block for the position:fixed mobile drawer (.hz-links), clipping it to the bar */
+.hz-nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .hz-nav.solid{border-bottom-color:var(--rule)}
 .hz-nav.hide{transform:translateY(-100%)}
 .hz-nav.open{transform:none}
@@ -172,7 +175,7 @@ html.lenis,html.lenis body{height:auto}
 .hz-nav__end .hbtn{padding:13px 20px}
 .hz-burger{display:none}
 @media (max-width:1180px){
-  .hz-links{position:fixed;left:0;right:0;top:var(--navh);bottom:0;flex-direction:column;align-items:stretch;gap:0;background:var(--paper);padding:10px var(--gut) 40px;overflow-y:auto;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .5s var(--ease),visibility 0s .5s}
+  .hz-links{position:fixed;left:0;right:0;top:var(--navh);bottom:0;flex-direction:column;align-items:stretch;gap:0;background:var(--paper);padding:10px var(--gut) 40px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .5s var(--ease),visibility 0s .5s}
   .hz-nav.open .hz-links{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .5s var(--ease)}
   .hz-links>a,.hz-grp>button{width:100%;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--rule);font:400 28px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
   .hz-links>a::after,.hz-grp>button::after{display:none}
